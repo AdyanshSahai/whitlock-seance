@@ -78,7 +78,8 @@ int32_t stepFor(uint32_t ms) {
 void start(const uint8_t* data, uint32_t len, uint32_t fadeInMs) {
   setAmp(true);
   portENTER_CRITICAL(&g_mux);
-  g_head = g_tail = 0;
+  g_head = 0;  // empty the ring
+  g_tail = 0;
   g_voice.data = data;
   g_voice.len = len;
   g_voice.pos = 0;
