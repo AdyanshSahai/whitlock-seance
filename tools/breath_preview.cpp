@@ -1,5 +1,5 @@
 // renders a sample of synthesised breathing to a wav, built the same way as the murmur's voices:
-// noise through two gliding formant resonators, gated by an envelope, 8 kHz / 8-bit.
+// noise through three broad formant resonators, gated by an envelope, 8 kHz / 8-bit.
 //   g++ -O2 -std=c++17 tools/breath_preview.cpp -o /tmp/breath_preview
 //   /tmp/breath_preview docs/breath_preview.wav 20     (file, seconds)
 #include <algorithm>
@@ -13,20 +13,23 @@ constexpr int   kRate = 8000;
 constexpr float kPi = 3.14159265f;
 constexpr int   kCtl = 64;              // filters retuned every 64 samples (8 ms), as in murmur.cpp
 constexpr float kPeak = 0.75f;          // loudest sample, as a fraction of full scale
-constexpr float kPoleF1 = 0.90f, kPoleF2 = 0.86f;   // broad resonances: a throat, not a vowel
-constexpr float kChestMix = 0.35f;      // low rumble under the hiss
-constexpr float kFlutter = 0.16f;       // depth of the uneven wobble in the airflow
+constexpr float kPole = 0.78f;          // wide, soft resonances: sharper ones whistle like wind
+constexpr float kMixF2 = 0.7f, kMixF3 = 0.3f;   // upper resonances relative to the first
+constexpr float kChestMix = 0.45f;      // low body under the hiss
+constexpr float kFlutter = 0.07f;       // depth of the uneven wobble in the airflow
 
 // one half of a breath. formants glide from start to end over the phase.
 struct Phase {
   float seconds;
-  float f1Start, f1End, f2Start, f2End;
-  float skew;    // < 1 peaks early, > 1 peaks late
+  float f1, f2, f3;    // mouth shape (Hz)
+  float drift;         // formants move by this factor over the phase
+  float attack;        // fraction of the phase spent swelling
+  float fallPower;     // larger = quicker drop with a longer, fainter tail
   float level;
 };
-constexpr Phase kInhale = {1.5f, 500, 850, 1500, 2100, 1.5f, 0.65f};   // thinner, rising
-constexpr Phase kExhale = {2.2f, 700, 380, 1350,  950, 0.5f, 1.00f};   // fuller, sinking
-constexpr float kHoldSeconds = 0.25f, kRestSeconds = 1.1f;             // after inhale / exhale
+constexpr Phase kInhale = {1.4f, 900, 1750, 2800, 1.08f, 0.55f, 1.3f, 0.55f};   // airy "hhih", builds up
+constexpr Phase kExhale = {2.1f, 620, 1150, 2450, 0.85f, 0.18f, 2.2f, 1.00f};   // open "haah", sighs away
+constexpr float kHoldSeconds = 0.15f, kRestSeconds = 0.9f;             // after inhale / exhale
 constexpr float kTimingJitter = 0.15f;  // no two breaths quite the same length
 
 struct Resonator {
@@ -52,24 +55,31 @@ static void addSilence(std::vector<float>& out, float seconds) {
   out.insert(out.end(), (size_t)(seconds * jitter() * kRate), 0.0f);
 }
 
+// 0..1 loudness at position u (0..1) of a phase: a smooth swell, then a curved fall to silence.
+static float envelope(float u, const Phase& p) {
+  if (u < p.attack) return 0.5f - 0.5f * cosf(kPi * u / p.attack);
+  return powf(1 - (u - p.attack) / (1 - p.attack), p.fallPower);
+}
+
 static void addPhase(std::vector<float>& out, const Phase& p) {
   const int n = (int)(p.seconds * jitter() * kRate);
   const float level = p.level * jitter();
-  Resonator r1, r2;
+  Resonator r1, r2, r3;
   float chest = 0, flutter = 0, flutterTarget = 0;
   for (int i = 0; i < n; i++) {
     const float u = i / (float)n;
     if (i % kCtl == 0) {
-      r1.tune(p.f1Start + (p.f1End - p.f1Start) * u, kPoleF1);
-      r2.tune(p.f2Start + (p.f2End - p.f2Start) * u, kPoleF2);
-      flutterTarget = randomIn(-kFlutter, kFlutter);
+      const float shape = 1 + (p.drift - 1) * u;
+      r1.tune(p.f1 * shape, kPole);
+      r2.tune(p.f2 * shape, kPole);
+      r3.tune(p.f3 * shape, kPole);
     }
-    flutter += (flutterTarget - flutter) * 0.02f;
+    if (i % (kCtl * 8) == 0) flutterTarget = randomIn(-kFlutter, kFlutter);   // about 15 changes a second
+    flutter += (flutterTarget - flutter) * 0.005f;
     const float noise = randomIn(-1, 1);
-    chest += (noise - chest) * 0.12f;                        // one-pole low-pass, about 160 Hz
-    const float s = r1.step(noise) + 0.6f * r2.step(noise) + kChestMix * chest;
-    const float env = sinf(kPi * powf(u, p.skew));           // swell and die away
-    out.push_back(s * env * env * level * (1 + flutter));
+    chest += (noise - chest) * 0.2f;                         // one-pole low-pass, about 280 Hz
+    const float s = r1.step(noise) + kMixF2 * r2.step(noise) + kMixF3 * r3.step(noise) + kChestMix * chest;
+    out.push_back(s * envelope(u, p) * level * (1 + flutter));
   }
 }
 
