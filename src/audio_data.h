@@ -10,7 +10,7 @@ struct Clip {
 };
 
 constexpr int32_t PLAY_ONCE = -1;
-constexpr uint8_t LEAVE_LINES = 4;      // wait, please, come_back, save_me
+constexpr uint8_t LEAVE_LINES = 2;      // save_me, come_back
 
 extern const Clip CLIP_BREATHING;       // calm to laboured over a minute, then loops
 extern const Clip CLIPS_LEAVE[LEAVE_LINES];

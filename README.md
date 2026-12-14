@@ -8,7 +8,7 @@ A library séance display, set up for a Christmas re-run: a hollow 3D-printed ma
 ![Power](https://img.shields.io/badge/power-USB%20mains%205V-lightgrey)
 
 - **It breathes when you come near.** Under 120 cm the murmur cuts out and breathing fades in, fairly calm at first and building over a minute to quick, high, laboured breaths
-- **Sometimes it speaks as you go.** After a visit of 3+ seconds, 2 times in 3, one of four recorded lines plays: "wait", "please", "come back" or "save me"
+- **Sometimes it speaks as you go.** After a visit of 3+ seconds, 2 times in 3, one of two recorded lines plays: "help me" or "come back"
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
 - **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
@@ -54,7 +54,7 @@ Follow [Wiring](#wiring). Test it on the bench before it goes in the mask.
 
 **5. Add your audio**
 
-Save your four lines in `audio/reaction/` (see [Audio](#audio)), then:
+Save your two lines in `audio/reaction/` (see [Audio](#audio)), then:
 
 ```bash
 python3 tools/wav2c.py
@@ -125,7 +125,7 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 - **Crescendo:** every visit starts with fairly calm breathing that builds, faster and higher, until it peaks after about 60 s and stays there.
 - **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
 - **Leaving:** once they have been beyond 135 cm for 1.5 s, the breathing fades out over 1 s. The murmur returns after its usual random gap.
-- **Leave line:** if they were near for at least 3 s, there is a 2 in 3 chance of one line, never the same one twice running. After a line plays, no other plays for 3 minutes.
+- **Leave line:** if they were near for at least 3 s, there is a 2 in 3 chance of one line. The two take turns. After a line plays, no other plays for 3 minutes.
 
 ## Calibrating
 
@@ -157,7 +157,7 @@ g++ -O2 -std=c++17 tools/breath_preview.cpp -o /tmp/breath_preview
 /tmp/breath_preview docs/breathing.wav
 ```
 
-**Leave lines** are your own recordings: `wait.wav`, `please.wav`, `come_back.wav` and `save_me.wav` in `audio/reaction/`. Any PCM WAV works; silence at either end is trimmed.
+**Leave lines** are your own recordings: `save_me.wav` ("help me") and `come_back.wav` in `audio/reaction/`. Any PCM WAV works; silence at either end is trimmed.
 
 After changing either, rebuild the arrays:
 
@@ -189,7 +189,7 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 
 | Tool | What it does |
 |---|---|
-| `tools/wav2c.py` | converts the breathing and the four lines to the C arrays in `src/audio_data.cpp` |
+| `tools/wav2c.py` | converts the breathing and the two lines to the C arrays in `src/audio_data.cpp` |
 | `tools/breath_preview.cpp` | renders the breathing crescendo |
 | `tools/murmur_preview.cpp` | renders the on-chip murmur to a WAV on your PC, with level and spectrum stats |
 | `tools/presence_test.cpp` | tests the near / away and leave-line logic on a PC |

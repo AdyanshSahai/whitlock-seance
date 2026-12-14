@@ -2,7 +2,7 @@
 """Convert the audio to 8 kHz unsigned 8-bit PCM C arrays for the flash.
 
     docs/breathing.wav + .loop     the breathing crescendo (tools/breath_preview.cpp)
-    audio/reaction/<name>.wav      the spoken leave lines: wait, please, come_back, save_me
+    audio/reaction/<name>.wav      the spoken leave lines: save_me, come_back
 
     python3 tools/wav2c.py         # writes src/audio_data.cpp
 
@@ -20,7 +20,7 @@ from itertools import accumulate
 from pathlib import Path
 
 RATE = 8000
-LEAVE_LINES = ["wait", "please", "come_back", "save_me"]
+LEAVE_LINES = ["save_me", "come_back"]
 LINE_PEAK = 0.9
 BREATH_PEAK = 0.75               # quieter than speech, as the render was approved
 CROSSFADE = int(0.1 * RATE)      # blend at the breathing loop point
