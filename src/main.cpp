@@ -31,7 +31,7 @@ static void startGap(uint32_t now) {
 static void updateMurmur(uint32_t now) {
   if (presence.present() || !reached(now, murmurToggleAt)) return;
   if (murmurOn) {
-    audio::stop(audio::CH_MURMUR, MURMUR_FADE_OUT_MS);
+    audio::fadeOut(MURMUR_FADE_OUT_MS);
     startGap(now);
     return;
   }
@@ -46,7 +46,7 @@ static void updateMurmur(uint32_t now) {
 static void onArrive() {
   LOG("arrived\n");
   if (!murmurOn) return;
-  audio::stop(audio::CH_MURMUR, MURMUR_HUSH_MS);
+  audio::fadeOut(MURMUR_HUSH_MS);
   murmurOn = false;
 }
 
@@ -54,7 +54,7 @@ static void onLeave(uint32_t now, bool longVisit) {
   LOG("left\n");
   startGap(now);
   if (!longVisit || !waitGate.tryPlay(now, random(WAIT_CHANCE_ONE_IN) == 0)) return;
-  audio::play(audio::CH_LINES, CLIPS_REACT[0], false, 0);   // clip 0 of the pool is "wait"
+  audio::playClip(CLIP_WAIT);
   LOG("wait\n");
 }
 

@@ -57,11 +57,6 @@ constexpr float    US_NO_ECHO_CM = 999.0f;
 
 // ============================ audio ==========================================
 constexpr uint32_t AUDIO_RATE_HZ = 8000;
-// software gain, 0..256. keep 256 and set loudness with the amp's trimpot (full 8 bits).
-constexpr uint16_t GAIN_MURMUR = 256;
-constexpr uint16_t GAIN_LINES  = 256;
-// while a clip plays, the murmur is turned down to this (0..256, 256 = no ducking).
-constexpr int32_t DUCK_LEVEL = 90;
 constexpr uint32_t AMP_OFF_DELAY_MS = 300;   // mute amp this long after the audio goes quiet
 
 constexpr uint8_t  MURMUR_VOICES = 4;        // whisperers in the murmur (1-8)

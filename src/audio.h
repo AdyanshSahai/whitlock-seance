@@ -2,22 +2,15 @@
 #include <Arduino.h>
 #include "audio_data.h"
 
-// Two independent 8 kHz / 8-bit channels driven from one timer ISR onto the two DACs.
+// one 8 kHz / 8-bit voice on the dac, driven from a timer isr. it plays either the procedural murmur
+// (see murmur.h) or a flash clip; the two are never wanted at once.
 namespace audio {
 
-enum Ch : uint8_t { CH_MURMUR = 0, CH_LINES = 1 };
-
 void begin();
-// startOffset is clamped to the clip length. Loops wrap seamlessly (wav2c crossfades the tail).
-// gain: 0 = the channel's normal level, otherwise 0..256 (256 = full).
-void play(Ch ch, const Clip& clip, bool loop, uint32_t fadeInMs, uint32_t startOffset = 0, uint16_t gain = 0);
-void stop(Ch ch, uint32_t fadeOutMs);
-// Procedural murmur (see murmur.h) on the murmur channel. Never repeats; stop() it like any clip.
-void playMurmur(uint32_t fadeInMs);
-void setMurmurVoices(uint8_t n);
-void setMurmurGain(uint16_t g256);  // 256 = normal; raise to make the murmur louder
-void pump();  // call every loop(): keeps the murmur sample buffer topped up
-bool active(Ch ch);
-void service(uint32_t now);  // call often: mutes idle amps
+void playMurmur(uint32_t fadeInMs);   // never repeats
+void playClip(const Clip& clip);      // once, from the start
+void fadeOut(uint32_t fadeOutMs);     // ramp whatever is playing to silence
+void pump();                          // call every loop(): keeps the murmur sample buffer topped up
+void service(uint32_t now);           // call often: mutes the idle amp
 
 }  // namespace audio
