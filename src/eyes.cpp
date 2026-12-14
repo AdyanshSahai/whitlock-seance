@@ -41,7 +41,9 @@ float Eyes::candle(uint8_t e, uint32_t now, uint32_t dt) {
 void Eyes::paint(uint8_t eye, float level) {
   level = constrain(level, 0.0f, 1.0f);
   float p = powf(level, EYE_GAMMA) * CANDLE_BRIGHTNESS;  // red channel, 0..255 (float)
-  float col[3] = {p, p * (EYE_G / 255.0f), p * (EYE_B / 255.0f)};
+  const float g = EYE_FAR_G + (EYE_NEAR_G - EYE_FAR_G) * tint_;
+  const float b = EYE_FAR_B + (EYE_NEAR_B - EYE_FAR_B) * tint_;
+  float col[3] = {p, p * (g / 255.0f), p * (b / 255.0f)};
   if (p > 0.01f) {                                      // keep the candle amber, not blood red
     float floor = EYE_MIN_GREEN_PWM * (p * 0.25f > 1.0f ? 1.0f : p * 0.25f);
     if (col[1] < floor) col[1] = floor;
@@ -61,12 +63,14 @@ void Eyes::paint(uint8_t eye, float level) {
   }
 }
 
-void Eyes::update(uint32_t now) {
+void Eyes::update(uint32_t now, bool near) {
   uint32_t dt = now - last_;
   last_ = now;
   if (dt > 100) dt = 100;
 
   fade_ = min(1.0f, fade_ + dt / (float)EYE_FADE_IN_MS);
+  const float tintStep = dt / (float)EYE_TINT_MS;
+  tint_ = near ? min(1.0f, tint_ + tintStep) : max(0.0f, tint_ - tintStep);
   for (uint8_t e = 0; e < 2; e++) paint(e, candle(e, now, dt) * fade_);
   FastLED.show();
 }

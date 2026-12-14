@@ -38,7 +38,9 @@ constexpr uint8_t PIN_US_ECHO    = 40;  // hc-sr04 echo, through the divider
 constexpr uint8_t EYE_LEFT_FIRST   = 0;   // leds 0..3
 constexpr uint8_t EYE_RIGHT_FIRST  = 4;   // leds 4..7
 constexpr uint8_t EYE_LEDS_PER_EYE = 4;
-constexpr float EYE_G = 90.0f, EYE_B = 15.0f;   // amber candle (r:g:b = 255:90:15)
+constexpr float EYE_FAR_G = 90.0f, EYE_FAR_B = 15.0f;    // nobody near: warm yellow (r:g:b = 255:90:15)
+constexpr float EYE_NEAR_G = 65.0f, EYE_NEAR_B = 8.0f;   // someone near: a slightly redder yellow
+constexpr uint32_t EYE_TINT_MS = 1000;                   // time to shift between the two
 constexpr float EYE_MIN_GREEN_PWM = 1.5f;       // green never drops below this while lit
 constexpr float EYE_GAMMA = 1.8f;
 // flicker range (perceived level 0..1). the deepest dip still stays above CANDLE_FLOOR.

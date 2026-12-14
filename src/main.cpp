@@ -91,7 +91,7 @@ void loop() {
   audio::pump();
   if (now - lastEyes >= EYE_UPDATE_MS) {  // eyes run faster than the logic for smooth dithering
     lastEyes = now;
-    eyes.update(now);
+    eyes.update(now, presence.present());
   }
   if (now - lastTick >= TICK_MS) {
     lastTick = now;

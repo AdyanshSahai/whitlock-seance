@@ -120,8 +120,8 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 
 | Situation | Murmur | Eyes |
 |---|---|---|
-| Nobody near | silent | candle flicker |
-| Someone under 120 cm | fades in over 1 s, plays until they leave | candle flicker |
+| Nobody near | silent | warm yellow candle flicker |
+| Someone under 120 cm | fades in over 1 s, plays until they leave | the same flicker, shifting slightly redder over 1 s |
 
 - **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
 - **Leaving:** once they have been beyond 135 cm for 1.5 s, the murmur fades out over 1 s.
@@ -161,6 +161,7 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a "wait" |
 | `MURMUR_FADE_MS` | `1000` | how long the murmur takes to fade in and out |
+| `EYE_FAR_G`, `EYE_FAR_B` / `EYE_NEAR_G`, `EYE_NEAR_B` | `90`, `15` / `65`, `8` | green and blue next to red 255: lower is redder |
 | `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
 | `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.42`, `0.72`, `0.30` | the candle's range, and how low its deepest dip goes |
 
