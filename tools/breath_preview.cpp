@@ -1,14 +1,15 @@
-// renders a sample of synthesised laboured breathing to a wav, built like the murmur's voices:
-// noise through formant resonators, gated by an envelope, 8 kHz / 8-bit. the timing and tone are
-// fitted by measurement to a recording: quick in and out with no pauses, a throat resonance and a
-// low thump on each out-breath. the out-breath is always pitched below the in-breath.
+// renders the breathing heard while someone is near, built like the murmur's voices: noise through
+// formant resonators, gated by an envelope, 8 kHz / 8-bit. it starts fairly calm and builds over a
+// minute to a quick, high laboured pace, followed by a stretch at that pace for the firmware to loop.
+// the out-breath is always pitched below the in-breath.
 //   g++ -O2 -std=c++17 tools/breath_preview.cpp -o /tmp/breath_preview
-//   /tmp/breath_preview docs/breath_preview.wav 20     (file, seconds)
+//   /tmp/breath_preview docs/breathing.wav      (also writes docs/breathing.loop: the loop's first sample)
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <vector>
 
 constexpr int   kRate = 8000;
@@ -32,6 +33,13 @@ struct Phase {
 };
 constexpr Phase kInhale = {0.61f, 0.50f, 0.8f, 0.55f, 0.0f, 1300, 480, 2700};
 constexpr Phase kExhale = {0.70f, 0.32f, 1.3f, 1.00f, 1.0f,  750, 300, 1800};
+
+// the crescendo. each "start" value eases to the full pace above by kRampSeconds.
+constexpr float kRampSeconds = 60.0f;
+constexpr float kLoopSeconds = 11.0f;                              // full-pace stretch that repeats
+constexpr float kStartStretch = 1.6f;                              // breaths this much longer
+constexpr float kStartPitch = 0.8f, kStartLevel = 0.7f, kStartThump = 0.6f;
+constexpr float kStartHoldSeconds = 0.15f, kStartRestSeconds = 0.6f;   // after in / out; fade to none
 
 constexpr float kTimingJitter = 0.02f;  // healthy breaths are very alike: only a hint of difference
 
@@ -98,15 +106,42 @@ static void writeWav(const char* path, const std::vector<float>& x) {
   fclose(f);
 }
 
+static float mix(float from, float to, float k) { return from + (to - from) * k; }
+
+// the breath as it sounds a fraction k (0..1) of the way through the crescendo.
+static Phase atIntensity(Phase p, float k) {
+  const float pitch = mix(kStartPitch, 1, k);
+  p.seconds *= mix(kStartStretch, 1, k);
+  p.level *= mix(kStartLevel, 1, k);
+  p.thump *= mix(kStartThump, 1, k);
+  p.throatHz *= pitch;
+  p.mouthHz *= pitch;
+  p.airHz *= pitch;
+  return p;
+}
+
+static void addBreath(std::vector<float>& out, float k) {
+  addPhase(out, atIntensity(kInhale, k));
+  out.insert(out.end(), (size_t)(kStartHoldSeconds * (1 - k) * kRate), 0.0f);
+  addPhase(out, atIntensity(kExhale, k));
+  out.insert(out.end(), (size_t)(kStartRestSeconds * (1 - k) * kRate), 0.0f);
+}
+
 int main(int argc, char** argv) {
-  const char* path = argc > 1 ? argv[1] : "breath_preview.wav";
-  const int seconds = argc > 2 ? atoi(argv[2]) : 20;
+  const std::string path = argc > 1 ? argv[1] : "docs/breathing.wav";
+  const std::string loopPath = path.substr(0, path.rfind('.')) + ".loop";
   srand(12345);                                              // same render every run
   std::vector<float> out;
-  while ((int)out.size() < seconds * kRate) {
-    addPhase(out, kInhale);
-    addPhase(out, kExhale);
-  }
-  writeWav(path, out);
-  printf("wrote %s: %.1f s\n", path, out.size() / (float)kRate);
+  const size_t rampSamples = (size_t)(kRampSeconds * kRate);
+  while (out.size() < rampSamples) addBreath(out, out.size() / (float)rampSamples);
+
+  const size_t loopStart = out.size();
+  while (out.size() < loopStart + (size_t)(kLoopSeconds * kRate)) addBreath(out, 1);
+
+  writeWav(path.c_str(), out);
+  FILE* f = fopen(loopPath.c_str(), "w");
+  if (!f) { perror(loopPath.c_str()); return 1; }
+  fprintf(f, "%zu\n", loopStart);
+  fclose(f);
+  printf("wrote %s: %.1f s, loops from %.1f s\n", path.c_str(), out.size() / (float)kRate, loopStart / (float)kRate);
 }
