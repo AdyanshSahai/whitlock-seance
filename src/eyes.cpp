@@ -18,7 +18,7 @@ float Eyes::candle(uint8_t e, uint32_t now, uint32_t dt) {
   Candle& c = cd_[e];
   if (reached(now, c.nextChange)) {
     c.target = CANDLE_LO + (CANDLE_HI - CANDLE_LO) * (0.15f + 0.85f * r01());
-    c.nextChange = now + 30 + random(110);               // new wobble every 30-140 ms
+    c.nextChange = now + 60 + random(140);               // new wobble every 60-200 ms
   }
   float k = dt / 38.0f;                                  // chase the target with ~40 ms lag
   c.cur += (c.target - c.cur) * (k > 1 ? 1 : k);
@@ -26,7 +26,7 @@ float Eyes::candle(uint8_t e, uint32_t now, uint32_t dt) {
     c.dipStart = now;
     c.dipDur = 180 + random(280);
     c.dipDepth = (0.14f + 0.22f * r01()) * (CANDLE_HI - CANDLE_FLOOR) * 2.0f;
-    c.nextDip = now + 2500 + random(5500);
+    c.nextDip = now + 4000 + random(7000);
   }
   float d = 0;
   if (now - c.dipStart < c.dipDur) {
@@ -63,7 +63,7 @@ void Eyes::paint(uint8_t eye, float level) {
   }
 }
 
-void Eyes::update(uint32_t now, bool near) {
+void Eyes::update(uint32_t now, bool near, float breath) {
   uint32_t dt = now - last_;
   last_ = now;
   if (dt > 100) dt = 100;
@@ -71,6 +71,10 @@ void Eyes::update(uint32_t now, bool near) {
   fade_ = min(1.0f, fade_ + dt / (float)EYE_FADE_IN_MS);
   const float tintStep = dt / (float)EYE_TINT_MS;
   tint_ = near ? min(1.0f, tint_ + tintStep) : max(0.0f, tint_ - tintStep);
-  for (uint8_t e = 0; e < 2; e++) paint(e, candle(e, now, dt) * fade_);
+  const float swell = BREATH_EYE_LOW + (BREATH_EYE_HIGH - BREATH_EYE_LOW) * breath;
+  for (uint8_t e = 0; e < 2; e++) {
+    const float flame = candle(e, now, dt);
+    paint(e, (flame + (swell - flame) * tint_) * fade_);   // crossfades candle -> breath
+  }
   FastLED.show();
 }

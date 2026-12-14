@@ -120,7 +120,7 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 | Situation | Sound | Eyes |
 |---|---|---|
 | Nobody near | murmur in stretches of 20-60 s with 10-40 s gaps | warm yellow candle flicker |
-| Someone under 120 cm | murmur cuts out (0.3 s), breathing fades in (1 s) and loops | the same flicker, shifting slightly redder over 1 s |
+| Someone under 120 cm | murmur cuts out (0.3 s), breathing fades in (1 s) and loops | shift slightly redder over 1 s and swell with each breath |
 
 - **Crescendo:** every visit starts with fairly calm breathing that builds, faster and higher, until it peaks after about 60 s and stays there.
 - **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
@@ -184,8 +184,8 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | `MURMUR_CUT_MS` | `300` | how fast the murmur cuts out when someone comes near |
 | `BREATH_FADE_IN_MS`, `BREATH_FADE_OUT_MS` | `1000`, `1000` | breathing fades |
 | `EYE_FAR_G`, `EYE_FAR_B` / `EYE_NEAR_G`, `EYE_NEAR_B` | `90`, `15` / `65`, `8` | green and blue next to red 255: lower is redder |
-| `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
-| `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.42`, `0.72`, `0.30` | the candle's range, and how low its deepest dip goes |
+| `BREATH_EYE_LOW`, `BREATH_EYE_HIGH` | `0.50`, `0.70` | eye level between breaths and on the loudest breath |\n| `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
+| `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.52`, `0.66`, `0.45` | the candle's range, and how low its deepest dip goes |
 
 ## Tools
 

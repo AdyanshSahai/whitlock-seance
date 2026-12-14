@@ -50,7 +50,9 @@ constexpr uint32_t EYE_TINT_MS = 1000;                   // time to shift betwee
 constexpr float EYE_MIN_GREEN_PWM = 1.5f;       // green never drops below this while lit
 constexpr float EYE_GAMMA = 1.8f;
 // flicker range (perceived level 0..1). the deepest dip still stays above CANDLE_FLOOR.
-constexpr float CANDLE_LO = 0.42f, CANDLE_HI = 0.72f, CANDLE_FLOOR = 0.30f;
+constexpr float CANDLE_LO = 0.52f, CANDLE_HI = 0.66f, CANDLE_FLOOR = 0.45f;
+// with someone near, the eyes swell with each breath instead of flickering.
+constexpr float BREATH_EYE_LOW = 0.50f, BREATH_EYE_HIGH = 0.70f;   // between breaths / loudest breath
 constexpr uint32_t EYE_UPDATE_MS   = 5;      // 200 hz updates: smooth flicker and fast dithering
 constexpr uint32_t EYE_FADE_IN_MS  = 1800;   // dark -> candle glow at power-up
 

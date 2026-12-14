@@ -127,7 +127,7 @@ void loop() {
   calibration::handle();
   if (now - lastEyes >= EYE_UPDATE_MS) {  // eyes run faster than the logic for smooth dithering
     lastEyes = now;
-    eyes.update(now, presence.present());
+    eyes.update(now, presence.present(), audio::level());
   }
   if (now - lastTick >= TICK_MS) {
     lastTick = now;
