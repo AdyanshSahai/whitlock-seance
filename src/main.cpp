@@ -53,7 +53,7 @@ static void onArrive() {
 static void onLeave(uint32_t now, bool longVisit) {
   LOG("left\n");
   startGap(now);
-  if (!longVisit || !waitGate.tryPlay(now, random(WAIT_CHANCE_ONE_IN) == 0)) return;
+  if (!longVisit || !waitGate.tryPlay(now, random(WAIT_CHANCE_OUT_OF) < WAIT_CHANCE_PLAYS)) return;
   audio::playClip(CLIP_WAIT);
   LOG("wait\n");
 }

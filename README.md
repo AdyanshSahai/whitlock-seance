@@ -8,7 +8,7 @@ A library séance display, set up for a Christmas re-run: a hollow 3D-printed ma
 ![Power](https://img.shields.io/badge/power-USB%20mains%205V-lightgrey)
 
 - **It goes quiet when you come close.** Under 90 cm the murmur ramps to silence and the eyes fade to dark over about 2 s
-- **Sometimes it asks you to wait.** When a visitor of 3+ seconds walks away, the eyes return and, 1 time in 3, a single recorded "wait" plays
+- **Sometimes it asks you to wait.** When a visitor of 3+ seconds walks away, the eyes return and, 2 times in 3, a single recorded "wait" plays
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
 - **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
@@ -125,7 +125,7 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 
 - **Staying near:** they count as near until they are beyond 105 cm (90 + 15 cm of hysteresis).
 - **Leaving:** once they have been beyond 105 cm for 1.5 s, the eyes return to the candle and the murmur restarts after a random gap.
-- **"Wait":** if they were near for at least 3 s, there is a 1 in 3 chance that "wait" plays. After it plays, it stays silent for 3 minutes.
+- **"Wait":** if they were near for at least 3 s, there is a 2 in 3 chance that "wait" plays. After it plays, it stays silent for 3 minutes.
 
 ## Audio
 
@@ -148,14 +148,14 @@ python3 tools/wav2c.py          # writes src/audio_data.cpp
 
 ## Configuration
 
-Everything is in [src/config.h](src/config.h). The first five are at the top of the file, for tuning on site.
+Everything is in [src/config.h](src/config.h). The first six are at the top of the file, for tuning on site.
 
 | Key | Default | What it does |
 |---|---|---|
 | `CANDLE_BRIGHTNESS` | `120` | eye brightness (0-255 on the red channel). Lower if it's too bright |
 | `NEAR_CM` | `90` | closer than this means someone is near |
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
-| `WAIT_CHANCE_ONE_IN` | `3` | "wait" plays on 1 in this many departures |
+| `WAIT_CHANCE_PLAYS`, `WAIT_CHANCE_OUT_OF` | `2`, `3` | "wait" plays on 2 out of 3 departures |
 | `WAIT_COOLDOWN_MS` | `180000` | minimum gap between two plays of "wait" |
 | `TEST_MODE` | `1` | squeezes the murmur stretches, gaps and "wait" cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |

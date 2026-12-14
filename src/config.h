@@ -10,7 +10,8 @@
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
 constexpr float    NEAR_CM            = 90.0f;   // closer than this means someone is near
 constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
-constexpr uint32_t WAIT_CHANCE_ONE_IN = 3;       // "wait" plays on 1 in this many departures
+constexpr uint32_t WAIT_CHANCE_PLAYS  = 2;       // "wait" plays on this many ...
+constexpr uint32_t WAIT_CHANCE_OUT_OF = 3;       // ... out of this many departures
 constexpr uint32_t WAIT_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two plays of "wait" (3 min; test 10 s)
 
 // ============================ build options ==================================
