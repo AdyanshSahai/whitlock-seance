@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-// TEST_MODE 1 shortens the range and "wait" cooldown for the bench. set 0 for the install.
+// TEST_MODE 1 shortens the range, gaps and cooldown for the bench. set 0 for the install.
 #define TEST_MODE 1
 #define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 
@@ -10,9 +10,9 @@
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
 constexpr float    NEAR_CM            = TV(120.0f, 10.0f);  // closer than this means someone is near (test 10 cm)
 constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
-constexpr uint32_t WAIT_CHANCE_PLAYS  = 2;       // "wait" plays on this many ...
-constexpr uint32_t WAIT_CHANCE_OUT_OF = 3;       // ... out of this many departures
-constexpr uint32_t WAIT_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two plays of "wait" (3 min; test 10 s)
+constexpr uint32_t LINE_CHANCE_PLAYS  = 2;       // a leave line plays on this many ...
+constexpr uint32_t LINE_CHANCE_OUT_OF = 3;       // ... out of this many departures
+constexpr uint32_t LINE_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two leave lines (3 min; test 10 s)
 
 // ============================ build options ==================================
 #define DEBUG_LOG 1                 // serial status every 2s; set 0 for the install
@@ -50,7 +50,7 @@ constexpr uint32_t EYE_FADE_IN_MS  = 1800;   // dark -> candle glow at power-up
 
 // ============================ presence =======================================
 constexpr uint32_t GONE_MS      = 1500;   // must be out of range this long to count as gone
-constexpr uint32_t MIN_VISIT_MS = 3000;   // shorter visits never get a "wait"
+constexpr uint32_t MIN_VISIT_MS = 3000;   // shorter visits never get a leave line
 
 // ============================ ultrasonic =====================================
 constexpr uint8_t  US_WINDOW = 5;          // median of the last 5 pings
@@ -63,7 +63,12 @@ constexpr uint32_t AUDIO_RATE_HZ = 8000;
 constexpr uint32_t AMP_OFF_DELAY_MS = 300;   // mute amp this long after the audio goes quiet
 
 constexpr uint8_t  MURMUR_VOICES = 4;        // whisperers in the murmur (1-8)
-constexpr uint32_t MURMUR_FADE_MS = 1000;    // fade in when someone comes near, out when they leave
+constexpr uint32_t MURMUR_ON_MIN_MS = TV(20000, 6000),  MURMUR_ON_MAX_MS = TV(60000, 10000);
+constexpr uint32_t MURMUR_OFF_MIN_MS = TV(10000, 3000), MURMUR_OFF_MAX_MS = TV(40000, 6000);
+constexpr uint32_t STARTUP_MURMUR_MIN_MS = TV(5000, 1000), STARTUP_MURMUR_MAX_MS = TV(15000, 3000);
+constexpr uint32_t MURMUR_FADE_IN_MS = 800, MURMUR_FADE_OUT_MS = 1500;   // ends of a stretch
+constexpr uint32_t MURMUR_CUT_MS = 300;       // when someone comes near
+constexpr uint32_t BREATH_FADE_IN_MS = 1000, BREATH_FADE_OUT_MS = 1000;
 
 // ============================ helpers ========================================
 // true once `now` has passed `deadline`; safe across the millis() wrap on a long mains-powered run.

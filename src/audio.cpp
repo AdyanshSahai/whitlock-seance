@@ -12,6 +12,7 @@ constexpr uint32_t MIN_FADE_IN_MS = 30; // covers the amp's wake-up time
 struct Voice {
   const uint8_t* data = nullptr;
   uint32_t len = 0;
+  int32_t loopStart = PLAY_ONCE;
   uint32_t pos = 0;
   volatile bool active = false;
   bool synth = false;  // true: samples come from the murmur ring buffer, not a clip
@@ -47,7 +48,10 @@ inline int32_t IRAM_ATTR nextSample(Voice& v) {
     }
   } else {
     s = (int32_t)v.data[v.pos] - 128;
-    if (++v.pos >= v.len) v.active = false;
+    if (++v.pos >= v.len) {
+      if (v.loopStart == PLAY_ONCE) v.active = false;
+      else v.pos = v.loopStart;
+    }
   }
   if (v.target == 0 && v.env == 0) v.active = false;  // fade-out finished
   return (s * (v.env >> 8)) >> 8;
@@ -74,16 +78,17 @@ int32_t stepFor(uint32_t ms) {
   return s < 1 ? 1 : s;
 }
 
-// restarts the voice from silence; data == nullptr selects the murmur synth.
-void start(const uint8_t* data, uint32_t len, uint32_t fadeInMs) {
+// restarts the voice from silence; a clip without data selects the murmur synth.
+void start(const Clip& clip, uint32_t fadeInMs) {
   setAmp(true);
   portENTER_CRITICAL(&g_mux);
   g_head = 0;  // empty the ring
   g_tail = 0;
-  g_voice.data = data;
-  g_voice.len = len;
+  g_voice.data = clip.data;
+  g_voice.len = clip.len;
+  g_voice.loopStart = clip.loopStart;
   g_voice.pos = 0;
-  g_voice.synth = (data == nullptr);
+  g_voice.synth = (clip.data == nullptr);
   g_voice.env = 0;
   g_voice.target = ENV_ONE;
   g_voice.step = stepFor(fadeInMs < MIN_FADE_IN_MS ? MIN_FADE_IN_MS : fadeInMs);
@@ -114,24 +119,15 @@ void begin() {
 #endif
 }
 
-void playMurmur(uint32_t fadeInMs) {
-  // if the last murmur is still fading out, ramp up from where it is instead of jumping to silence.
-  portENTER_CRITICAL(&g_mux);
-  const bool resume = g_voice.active && g_voice.synth;
-  if (resume) {
-    g_voice.target = ENV_ONE;
-    g_voice.step = stepFor(fadeInMs);
-  }
-  portEXIT_CRITICAL(&g_mux);
-  if (!resume) start(nullptr, 0, fadeInMs);
-}
+void playMurmur(uint32_t fadeInMs) { start(Clip{nullptr, 0, PLAY_ONCE}, fadeInMs); }
 
-bool clipPlaying() { return g_voice.active && !g_voice.synth; }
-
-void playClip(const Clip& clip) {
+void playClip(const Clip& clip, uint32_t fadeInMs) {
   if (!clip.data || clip.len == 0) return;
-  start(clip.data, clip.len, 0);
+  start(clip, fadeInMs);
 }
+
+bool playing() { return g_voice.active; }
+bool murmurPlaying() { return g_voice.active && g_voice.synth; }
 
 void fadeOut(uint32_t fadeOutMs) {
   portENTER_CRITICAL(&g_mux);

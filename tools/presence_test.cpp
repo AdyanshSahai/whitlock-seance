@@ -45,12 +45,23 @@ int main() {
     Sim s; s.hold(50, 2000); s.hold(999, 1000); s.hold(50, 2000);
     CHECK(s.arrivals == 1 && s.earlyLeaves + s.visitLeaves == 0, "1 s dropout ignored");
   }
-  {  // the wait gate needs a lucky roll and respects the cooldown
-    WaitGate gate(180000);
+  {  // the line gate needs a lucky roll and respects the cooldown
+    LineGate gate(180000);
     CHECK(!gate.tryPlay(1000, false), "unlucky roll");
     CHECK(gate.tryPlay(2000, true), "first lucky roll plays");
     CHECK(!gate.tryPlay(181000, true), "still cooling down");
     CHECK(gate.tryPlay(182000, true), "plays again after 3 min");
+  }
+  {  // lines never repeat back to back, and all of them get used
+    NoRepeatPicker picker(4);
+    int last = -1, seen = 0;
+    for (uint32_t roll = 0; roll < 200; roll++) {
+      const int i = picker.next(roll * 7 + roll / 3);
+      CHECK(i != last && i < 4, "no immediate repeat");
+      seen |= 1 << i;
+      last = i;
+    }
+    CHECK(seen == 0xF, "every line gets picked");
   }
   printf(fails ? "\n%d FAILED\n" : "all presence tests passed\n", fails);
   return fails ? 1 : 0;

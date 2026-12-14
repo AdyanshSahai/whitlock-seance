@@ -45,10 +45,10 @@ class Presence {
   uint32_t arrivedAt_ = 0, lastSeenAt_ = 0;
 };
 
-// decides whether a departure gets a "wait": a lucky roll, and not within the cooldown of the last one.
-class WaitGate {
+// decides whether a departure gets a spoken line: a lucky roll, and not within the cooldown.
+class LineGate {
  public:
-  explicit WaitGate(uint32_t cooldownMs) : cooldownMs_(cooldownMs) {}
+  explicit LineGate(uint32_t cooldownMs) : cooldownMs_(cooldownMs) {}
 
   bool tryPlay(uint32_t now, bool luckyRoll) {
     if (!luckyRoll) return false;
@@ -62,4 +62,21 @@ class WaitGate {
   uint32_t cooldownMs_;
   uint32_t playedAt_ = 0;
   bool played_ = false;
+};
+
+// picks an index below count, never the same one twice running.
+class NoRepeatPicker {
+ public:
+  explicit NoRepeatPicker(uint8_t count) : count_(count) {}
+
+  uint8_t next(uint32_t roll) {
+    // after the first pick, step 1..count-1 places on from the last one
+    const uint32_t index = last_ < 0 ? roll % count_ : (last_ + 1 + roll % (count_ - 1)) % count_;
+    last_ = index;
+    return index;
+  }
+
+ private:
+  uint8_t count_;
+  int16_t last_ = -1;
 };

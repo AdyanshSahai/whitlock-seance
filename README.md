@@ -1,14 +1,14 @@
 # Whitlock
 
-A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes, and starts whispering when someone comes close. It runs on one ESP32-S2 with no wifi, no SD card and nothing that moves.
+A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes, and starts breathing when someone comes close. It runs on one ESP32-S2 with no wifi, no SD card and nothing that moves.
 
 ![Chip](https://img.shields.io/badge/chip-ESP32--S2-blue)
 ![Build](https://img.shields.io/badge/build-PlatformIO-orange)
 ![Framework](https://img.shields.io/badge/framework-Arduino-green)
 ![Power](https://img.shields.io/badge/power-USB%20mains%205V-lightgrey)
 
-- **It whispers when you come near.** Under 120 cm the murmur fades in over about 1 s and keeps going for as long as you stay
-- **Sometimes it asks you to wait.** When a visitor of 3+ seconds walks away, the murmur fades out and, 2 times in 3, a single recorded "wait" plays
+- **It breathes when you come near.** Under 120 cm the murmur cuts out and breathing fades in, fairly calm at first and building over a minute to quick, high, laboured breaths
+- **Sometimes it speaks as you go.** After a visit of 3+ seconds, 2 times in 3, one of four recorded lines plays: "wait", "please", "come back" or "save me"
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
 - **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
@@ -54,13 +54,11 @@ Follow [Wiring](#wiring). Test it on the bench before it goes in the mask.
 
 **5. Add your audio**
 
-Save your recording as `audio/wait.wav` (see [Audio](#audio)), then:
+Save your four lines in `audio/reaction/` (see [Audio](#audio)), then:
 
 ```bash
 python3 tools/wav2c.py
 ```
-
-Until you do, the build uses a synthesised placeholder tone.
 
 **6. Set the flags and knobs**
 
@@ -81,14 +79,14 @@ Then switch the mains supply on. To watch it work, set `DEBUG_LOG 1` and run `pi
 An ultrasonic median distance (the middle of the last five pings) decides one thing: is someone near? That logic is [src/presence.h](src/presence.h), plain C++ with no hardware in it, so it is tested on a PC (see [Tools](#tools)).
 
 - **Eyes** ([src/eyes.cpp](src/eyes.cpp)): a candle flicker computed in floating point and written to the strip 200 times a second, with error-diffusion dithering so the dimmest levels keep their colour.
-- **Audio** ([src/audio.cpp](src/audio.cpp)): one voice on the DAC, driven by an 8 kHz timer interrupt. It plays either the murmur, rendered ahead into a small buffer by [src/murmur.cpp](src/murmur.cpp), or the "wait" clip.
-- **The clip** is 8-bit 8 kHz audio stored as a C array in the app image.
+- **Audio** ([src/audio.cpp](src/audio.cpp)): one voice on the DAC, driven by an 8 kHz timer interrupt. It plays the murmur, rendered ahead into a small buffer by [src/murmur.cpp](src/murmur.cpp), the breathing loop or one of the spoken lines.
+- **The breathing and lines** are 8-bit 8 kHz audio stored as C arrays in the app image.
 - **Kept off the audio's back**: the ultrasonic echo is timed in an interrupt, and the LED strip goes out through the chip's RMT hardware, so neither holds up the 8 kHz audio.
 
 | File | What it does |
 |---|---|
 | [src/main.cpp](src/main.cpp) | the loop: murmur, arrivals and departures |
-| [src/presence.h](src/presence.h) | near / away detection and the "wait" gate |
+| [src/presence.h](src/presence.h) | near / away detection, the line gate and the line picker |
 | [src/eyes.cpp](src/eyes.cpp) | candle flicker and dithering |
 | [src/audio.cpp](src/audio.cpp), [src/murmur.cpp](src/murmur.cpp) | the audio engine and the murmur synth |
 | [src/sensors.cpp](src/sensors.cpp) | ultrasonic |
@@ -118,14 +116,15 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 
 ## Using It
 
-| Situation | Murmur | Eyes |
+| Situation | Sound | Eyes |
 |---|---|---|
-| Nobody near | silent | warm yellow candle flicker |
-| Someone under 120 cm | fades in over 1 s, plays until they leave | the same flicker, shifting slightly redder over 1 s |
+| Nobody near | murmur in stretches of 20-60 s with 10-40 s gaps | warm yellow candle flicker |
+| Someone under 120 cm | murmur cuts out (0.3 s), breathing fades in (1 s) and loops | the same flicker, shifting slightly redder over 1 s |
 
+- **Crescendo:** every visit starts with fairly calm breathing that builds, faster and higher, until it peaks after about 60 s and stays there.
 - **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
-- **Leaving:** once they have been beyond 135 cm for 1.5 s, the murmur fades out over 1 s.
-- **"Wait":** if they were near for at least 3 s, there is a 2 in 3 chance that "wait" plays. After it plays, it stays silent for 3 minutes.
+- **Leaving:** once they have been beyond 135 cm for 1.5 s, the breathing fades out over 1 s. The murmur returns after its usual random gap.
+- **Leave line:** if they were near for at least 3 s, there is a 2 in 3 chance of one line, never the same one twice running. After a line plays, no other plays for 3 minutes.
 
 ## Audio
 
@@ -138,9 +137,16 @@ g++ -O2 -std=c++17 -Isrc tools/murmur_preview.cpp src/murmur.cpp -o /tmp/murmur_
 
 [docs/murmur_preview.wav](docs/murmur_preview.wav) is a 40 s render with 6 voices.
 
-**"Wait"** is the only recorded clip. Put it at `audio/wait.wav`.
+**Breathing** is rendered on a PC by [tools/breath_preview.cpp](tools/breath_preview.cpp) into [docs/breathing.wav](docs/breathing.wav): a 60 s crescendo, then a stretch that loops with a short crossfade. The pace and pitch settings are at the top of the file.
 
-Record mono, a close and quiet voice, 1-3 seconds, in any WAV format. The converter makes them 8 kHz and 8-bit, which gives the right crackly old-telephone sound:
+```bash
+g++ -O2 -std=c++17 tools/breath_preview.cpp -o /tmp/breath_preview
+/tmp/breath_preview docs/breathing.wav
+```
+
+**Leave lines** are your own recordings: `wait.wav`, `please.wav`, `come_back.wav` and `save_me.wav` in `audio/reaction/`. Any PCM WAV works; silence at either end is trimmed.
+
+After changing either, rebuild the arrays:
 
 ```bash
 python3 tools/wav2c.py          # writes src/audio_data.cpp
@@ -155,12 +161,13 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | `CANDLE_BRIGHTNESS` | `120` | eye brightness (0-255 on the red channel). Lower if it's too bright |
 | `NEAR_CM` | `120` (`10` in test mode) | closer than this means someone is near |
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
-| `WAIT_CHANCE_PLAYS`, `WAIT_CHANCE_OUT_OF` | `2`, `3` | "wait" plays on 2 out of 3 departures |
-| `WAIT_COOLDOWN_MS` | `180000` | minimum gap between two plays of "wait" |
-| `TEST_MODE` | `1` | shortens the range to 10 cm and the "wait" cooldown for bench testing. **Set to `0` for the install** |
+| `LINE_CHANCE_PLAYS`, `LINE_CHANCE_OUT_OF` | `2`, `3` | a leave line plays on 2 out of 3 departures |
+| `LINE_COOLDOWN_MS` | `180000` | minimum gap between two leave lines |
+| `TEST_MODE` | `1` | shortens the range to 10 cm, the murmur gaps and the line cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
-| `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a "wait" |
-| `MURMUR_FADE_MS` | `1000` | how long the murmur takes to fade in and out |
+| `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a line |
+| `MURMUR_CUT_MS` | `300` | how fast the murmur cuts out when someone comes near |
+| `BREATH_FADE_IN_MS`, `BREATH_FADE_OUT_MS` | `1000`, `1000` | breathing fades |
 | `EYE_FAR_G`, `EYE_FAR_B` / `EYE_NEAR_G`, `EYE_NEAR_B` | `90`, `15` / `65`, `8` | green and blue next to red 255: lower is redder |
 | `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
 | `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.42`, `0.72`, `0.30` | the candle's range, and how low its deepest dip goes |
@@ -169,9 +176,10 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 
 | Tool | What it does |
 |---|---|
-| `tools/wav2c.py` | converts `audio/wait.wav` to the C array in `src/audio_data.cpp`. `--placeholder` makes a stand-in tone so the firmware builds |
+| `tools/wav2c.py` | converts the breathing and the four lines to the C arrays in `src/audio_data.cpp` |
+| `tools/breath_preview.cpp` | renders the breathing crescendo |
 | `tools/murmur_preview.cpp` | renders the on-chip murmur to a WAV on your PC, with level and spectrum stats |
-| `tools/presence_test.cpp` | tests the near / away and "wait" logic on a PC |
+| `tools/presence_test.cpp` | tests the near / away and leave-line logic on a PC |
 | `tools/murmur_lab.py` | an offline murmur generator (needs numpy) for trying ideas by ear. Renders go in `docs/murmur_ideas/` |
 
 To run the logic tests:
@@ -201,9 +209,8 @@ pio run -t erase
 
 ## Known Issues
 
-- The "wait" clip in this repo is a synthesised placeholder until you add your own recording.
 - The defaults are bench settings (`TEST_MODE 1`, `DEBUG_LOG 1`). Set both to `0` before it goes live.
-- A wall or table within 135 cm of the ultrasonic can leave the mask whispering all the time. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
+- A wall or table within 135 cm of the ultrasonic can leave the mask breathing all the time. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
 - The audio is 8 kHz and 8-bit, which is lo-fi by design.
 - The murmur is tuned by ear and by spectrum numbers, with one set of constants for all voices. The knobs are at the top of [src/murmur.cpp](src/murmur.cpp).
 - There is no battery monitoring. It is meant to run from a USB mains charger.
@@ -224,7 +231,7 @@ pio run -t erase
 ## Planned Updates
 
 - Port the character of the best offline murmur renders (the overlapping, clearly distinct speakers) into the on-chip synth.
-- Record the real "wait" and tune the volume in the actual room.
+- Tune the volume in the actual room.
 - A demo clip or photos of the finished build.
 
 ## Safety
