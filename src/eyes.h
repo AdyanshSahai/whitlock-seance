@@ -2,14 +2,14 @@
 #include <Arduino.h>
 #include "config.h"
 
-// two candle-flicker eyes (4 leds each) that fade to dark and back.
+// two candle-flicker eyes (4 leds each).
 //  - candle: random uneven flicker with occasional deeper "draught" dips, different for each eye
-//  - fade: slews to 0 while `dark`, back to 1 otherwise
+//  - fade: rises from dark once at power-up
 // output uses float maths with per-channel error diffusion (temporal dithering).
 class Eyes {
  public:
   void begin();
-  void update(uint32_t now, bool dark);
+  void update(uint32_t now);
 
  private:
   struct Candle {

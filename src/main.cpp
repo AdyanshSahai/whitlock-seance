@@ -8,6 +8,7 @@
 
 constexpr uint32_t TICK_MS = 20;          // 50 hz logic
 constexpr uint32_t LOG_EVERY_MS = 2000;
+constexpr uint32_t WAIT_DELAY_MS = MURMUR_FADE_MS + 100;   // lets the murmur finish fading first
 
 static Ultrasonic ultrasonic;
 static Eyes eyes;
@@ -15,45 +16,39 @@ static Presence presence(PresenceParams{NEAR_CM, NEAR_HYST_CM, GONE_MS, MIN_VISI
 static WaitGate waitGate(WAIT_COOLDOWN_MS);
 
 static bool murmurOn = false;
-static uint32_t murmurToggleAt = 0;       // when the current stretch or gap ends
+static bool waitPending = false;          // a departure that may still earn a "wait"
+static uint32_t waitDueAt = 0;
 static uint32_t lastTick = 0, lastEyes = 0, lastLog = 0;
 
-static uint32_t randomBetween(uint32_t lo, uint32_t hi) { return lo + (uint32_t)random(hi - lo + 1); }
-
 // ------------------------------------------------------------------ murmur
-// the murmur plays in stretches with random gaps, and only while nobody is near.
+// the murmur plays without a break for as long as someone is near.
 
-static void startGap(uint32_t now) {
-  murmurOn = false;
-  murmurToggleAt = now + randomBetween(MURMUR_OFF_MIN_MS, MURMUR_OFF_MAX_MS);
-}
-
-static void updateMurmur(uint32_t now) {
-  if (presence.present() || !reached(now, murmurToggleAt)) return;
-  if (murmurOn) {
-    audio::fadeOut(MURMUR_FADE_OUT_MS);
-    startGap(now);
-    return;
-  }
-  audio::playMurmur(MURMUR_FADE_IN_MS);
+static void updateMurmur() {
+  if (!presence.present() || murmurOn || audio::clipPlaying()) return;   // never cut "wait" off
+  audio::playMurmur(MURMUR_FADE_MS);
   murmurOn = true;
-  murmurToggleAt = now + randomBetween(MURMUR_ON_MIN_MS, MURMUR_ON_MAX_MS);
 }
 
 // ------------------------------------------------------------------ presence
-// arriving hushes the murmur; leaving restarts its schedule and may earn a "wait".
+// leaving fades the murmur out and, after a real visit, may earn a "wait".
 
 static void onArrive() {
   LOG("arrived\n");
-  if (!murmurOn) return;
-  audio::fadeOut(MURMUR_HUSH_MS);
-  murmurOn = false;
+  waitPending = false;   // someone is back: no goodbye
 }
 
 static void onLeave(uint32_t now, bool longVisit) {
   LOG("left\n");
-  startGap(now);
-  if (!longVisit || !waitGate.tryPlay(now, random(WAIT_CHANCE_OUT_OF) < WAIT_CHANCE_PLAYS)) return;
+  if (murmurOn) audio::fadeOut(MURMUR_FADE_MS);
+  murmurOn = false;
+  waitPending = longVisit;
+  waitDueAt = now + WAIT_DELAY_MS;
+}
+
+static void updateWait(uint32_t now) {
+  if (!waitPending || !reached(now, waitDueAt)) return;
+  waitPending = false;
+  if (!waitGate.tryPlay(now, random(WAIT_CHANCE_OUT_OF) < WAIT_CHANCE_PLAYS)) return;
   audio::playClip(CLIP_WAIT);
   LOG("wait\n");
 }
@@ -87,7 +82,6 @@ void setup() {
   eyes.begin();
   ultrasonic.begin();
 
-  murmurToggleAt = millis() + randomBetween(STARTUP_MURMUR_MIN_MS, STARTUP_MURMUR_MAX_MS);
   LOG("whitlock up\n");
 }
 
@@ -97,12 +91,13 @@ void loop() {
   audio::pump();
   if (now - lastEyes >= EYE_UPDATE_MS) {  // eyes run faster than the logic for smooth dithering
     lastEyes = now;
-    eyes.update(now, presence.present());
+    eyes.update(now);
   }
   if (now - lastTick >= TICK_MS) {
     lastTick = now;
     updatePresence(now);
-    updateMurmur(now);
+    updateWait(now);
+    updateMurmur();
     audio::service(now);
     logStatus(now);
   }

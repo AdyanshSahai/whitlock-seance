@@ -1,14 +1,14 @@
 #pragma once
 #include <Arduino.h>
 
-// TEST_MODE 1 squeezes the murmur stretches, gaps and "wait" cooldown for bench testing. set 0 for the install.
+// TEST_MODE 1 shortens the "wait" cooldown for bench testing. set 0 for the install.
 #define TEST_MODE 1
 #define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 
 // ============================ tune on site ===================================
 // the knobs expected to change once the mask is in place.
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
-constexpr float    NEAR_CM            = 90.0f;   // closer than this means someone is near
+constexpr float    NEAR_CM            = 120.0f;  // closer than this means someone is near
 constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
 constexpr uint32_t WAIT_CHANCE_PLAYS  = 2;       // "wait" plays on this many ...
 constexpr uint32_t WAIT_CHANCE_OUT_OF = 3;       // ... out of this many departures
@@ -44,8 +44,7 @@ constexpr float EYE_GAMMA = 1.8f;
 // flicker range (perceived level 0..1). the deepest dip still stays above CANDLE_FLOOR.
 constexpr float CANDLE_LO = 0.42f, CANDLE_HI = 0.72f, CANDLE_FLOOR = 0.30f;
 constexpr uint32_t EYE_UPDATE_MS   = 5;      // 200 hz updates: smooth flicker and fast dithering
-constexpr uint32_t EYE_FADE_IN_MS  = 1800;   // dark -> candle glow
-constexpr uint32_t EYE_FADE_OUT_MS = 2000;   // candle glow -> dark when someone comes near
+constexpr uint32_t EYE_FADE_IN_MS  = 1800;   // dark -> candle glow at power-up
 
 // ============================ presence =======================================
 constexpr uint32_t GONE_MS      = 1500;   // must be out of range this long to count as gone
@@ -62,11 +61,7 @@ constexpr uint32_t AUDIO_RATE_HZ = 8000;
 constexpr uint32_t AMP_OFF_DELAY_MS = 300;   // mute amp this long after the audio goes quiet
 
 constexpr uint8_t  MURMUR_VOICES = 4;        // whisperers in the murmur (1-8)
-constexpr uint32_t MURMUR_ON_MIN_MS = TV(20000, 6000),  MURMUR_ON_MAX_MS = TV(60000, 10000);
-constexpr uint32_t MURMUR_OFF_MIN_MS = TV(10000, 3000), MURMUR_OFF_MAX_MS = TV(40000, 6000);
-constexpr uint32_t MURMUR_FADE_IN_MS = 800, MURMUR_FADE_OUT_MS = 1500;
-constexpr uint32_t MURMUR_HUSH_MS = 2000;    // ramp to silence when someone comes near
-constexpr uint32_t STARTUP_MURMUR_MIN_MS = TV(5000, 1000), STARTUP_MURMUR_MAX_MS = TV(15000, 3000);
+constexpr uint32_t MURMUR_FADE_MS = 1000;    // fade in when someone comes near, out when they leave
 
 // ============================ helpers ========================================
 // true once `now` has passed `deadline`; safe across the millis() wrap on a long mains-powered run.

@@ -61,13 +61,12 @@ void Eyes::paint(uint8_t eye, float level) {
   }
 }
 
-void Eyes::update(uint32_t now, bool dark) {
+void Eyes::update(uint32_t now) {
   uint32_t dt = now - last_;
   last_ = now;
   if (dt > 100) dt = 100;
 
-  if (dark) fade_ = max(0.0f, fade_ - dt / (float)EYE_FADE_OUT_MS);
-  else fade_ = min(1.0f, fade_ + dt / (float)EYE_FADE_IN_MS);
+  fade_ = min(1.0f, fade_ + dt / (float)EYE_FADE_IN_MS);
   for (uint8_t e = 0; e < 2; e++) paint(e, candle(e, now, dt) * fade_);
   FastLED.show();
 }

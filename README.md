@@ -1,14 +1,14 @@
 # Whitlock
 
-A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes until someone comes close. It runs on one ESP32-S2 with no wifi, no SD card and nothing that moves.
+A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes, and starts whispering when someone comes close. It runs on one ESP32-S2 with no wifi, no SD card and nothing that moves.
 
 ![Chip](https://img.shields.io/badge/chip-ESP32--S2-blue)
 ![Build](https://img.shields.io/badge/build-PlatformIO-orange)
 ![Framework](https://img.shields.io/badge/framework-Arduino-green)
 ![Power](https://img.shields.io/badge/power-USB%20mains%205V-lightgrey)
 
-- **It goes quiet when you come close.** Under 90 cm the murmur ramps to silence and the eyes fade to dark over about 2 s
-- **Sometimes it asks you to wait.** When a visitor of 3+ seconds walks away, the eyes return and, 2 times in 3, a single recorded "wait" plays
+- **It whispers when you come near.** Under 120 cm the murmur fades in over about 1 s and keeps going for as long as you stay
+- **Sometimes it asks you to wait.** When a visitor of 3+ seconds walks away, the murmur fades out and, 2 times in 3, a single recorded "wait" plays
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
 - **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
@@ -87,9 +87,9 @@ An ultrasonic median distance (the middle of the last five pings) decides one th
 
 | File | What it does |
 |---|---|
-| [src/main.cpp](src/main.cpp) | the loop: murmur schedule, arrivals and departures |
+| [src/main.cpp](src/main.cpp) | the loop: murmur, arrivals and departures |
 | [src/presence.h](src/presence.h) | near / away detection and the "wait" gate |
-| [src/eyes.cpp](src/eyes.cpp) | candle flicker, fade to dark and back, dithering |
+| [src/eyes.cpp](src/eyes.cpp) | candle flicker and dithering |
 | [src/audio.cpp](src/audio.cpp), [src/murmur.cpp](src/murmur.cpp) | the audio engine and the murmur synth |
 | [src/sensors.cpp](src/sensors.cpp) | ultrasonic |
 | [src/config.h](src/config.h) | every tunable, in one place |
@@ -120,11 +120,11 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 
 | Situation | Murmur | Eyes |
 |---|---|---|
-| Nobody near | stretches of 20-60 s with 10-40 s gaps | amber candle flicker |
-| Someone under 90 cm | ramps to silence over 2 s | fade to dark over 2 s |
+| Nobody near | silent | candle flicker |
+| Someone under 120 cm | fades in over 1 s, plays until they leave | candle flicker |
 
-- **Staying near:** they count as near until they are beyond 105 cm (90 + 15 cm of hysteresis).
-- **Leaving:** once they have been beyond 105 cm for 1.5 s, the eyes return to the candle and the murmur restarts after a random gap.
+- **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
+- **Leaving:** once they have been beyond 135 cm for 1.5 s, the murmur fades out over 1 s.
 - **"Wait":** if they were near for at least 3 s, there is a 2 in 3 chance that "wait" plays. After it plays, it stays silent for 3 minutes.
 
 ## Audio
@@ -153,15 +153,14 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | Key | Default | What it does |
 |---|---|---|
 | `CANDLE_BRIGHTNESS` | `120` | eye brightness (0-255 on the red channel). Lower if it's too bright |
-| `NEAR_CM` | `90` | closer than this means someone is near |
+| `NEAR_CM` | `120` | closer than this means someone is near |
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
 | `WAIT_CHANCE_PLAYS`, `WAIT_CHANCE_OUT_OF` | `2`, `3` | "wait" plays on 2 out of 3 departures |
 | `WAIT_COOLDOWN_MS` | `180000` | minimum gap between two plays of "wait" |
-| `TEST_MODE` | `1` | squeezes the murmur stretches, gaps and "wait" cooldown for bench testing. **Set to `0` for the install** |
+| `TEST_MODE` | `1` | shortens the "wait" cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a "wait" |
-| `EYE_FADE_OUT_MS`, `EYE_FADE_IN_MS` | `2000`, `1800` | how fast the eyes go dark and come back |
-| `MURMUR_HUSH_MS` | `2000` | how fast the murmur falls silent when someone comes near |
+| `MURMUR_FADE_MS` | `1000` | how long the murmur takes to fade in and out |
 | `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
 | `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.42`, `0.72`, `0.30` | the candle's range, and how low its deepest dip goes |
 
@@ -203,7 +202,7 @@ pio run -t erase
 
 - The "wait" clip in this repo is a synthesised placeholder until you add your own recording.
 - The defaults are bench settings (`TEST_MODE 1`, `DEBUG_LOG 1`). Set both to `0` before it goes live.
-- A wall or table within 105 cm of the ultrasonic can leave the mask permanently dark and silent. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
+- A wall or table within 135 cm of the ultrasonic can leave the mask whispering all the time. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
 - The audio is 8 kHz and 8-bit, which is lo-fi by design.
 - The murmur is tuned by ear and by spectrum numbers, with one set of constants for all voices. The knobs are at the top of [src/murmur.cpp](src/murmur.cpp).
 - There is no battery monitoring. It is meant to run from a USB mains charger.

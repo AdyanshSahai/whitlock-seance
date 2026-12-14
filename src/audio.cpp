@@ -114,7 +114,19 @@ void begin() {
 #endif
 }
 
-void playMurmur(uint32_t fadeInMs) { start(nullptr, 0, fadeInMs); }
+void playMurmur(uint32_t fadeInMs) {
+  // if the last murmur is still fading out, ramp up from where it is instead of jumping to silence.
+  portENTER_CRITICAL(&g_mux);
+  const bool resume = g_voice.active && g_voice.synth;
+  if (resume) {
+    g_voice.target = ENV_ONE;
+    g_voice.step = stepFor(fadeInMs);
+  }
+  portEXIT_CRITICAL(&g_mux);
+  if (!resume) start(nullptr, 0, fadeInMs);
+}
+
+bool clipPlaying() { return g_voice.active && !g_voice.synth; }
 
 void playClip(const Clip& clip) {
   if (!clip.data || clip.len == 0) return;
