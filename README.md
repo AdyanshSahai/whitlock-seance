@@ -10,9 +10,9 @@ A library séance display, set up for a Christmas re-run: a hollow 3D-printed ma
 - **It breathes when you come near.** Under 120 cm the murmur cuts out and breathing fades in, fairly calm at first and building over a minute to quick, high, laboured breaths
 - **Sometimes it speaks as you go.** After a visit of 3+ seconds, 2 times in 3, one of two recorded lines plays: "help me" or "come back"
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
-- **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
+- **Candle-glow eyes.** A gentle flicker that stays smooth and amber at the dim end. When you come near, the eyes turn a little redder and swell with each breath
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
-- **Calibrate from your phone.** The board makes its own Wi-Fi network with a page for setting the trigger distance
+- **Calibrate from your phone.** The board makes its own Wi-Fi network with a page for setting the trigger distances and the volume
 
 This is the firmware and build notes for one installation, shared as-is. The story it tells: the mask is Whitlock, a 1926 borrower who never returned *Catalogue of Persons, Vol. II* (027.8 WHI), and the murmur is the collected borrowers.
 
@@ -44,17 +44,17 @@ sudo usermod -aG dialout $USER
 **3. Get the code**
 
 ```bash
-git clone <this repo's URL>
-cd Halloween
+git clone https://github.com/AdyanshSahai/whitlock-seance.git
+cd whitlock-seance
 ```
 
 **4. Build the hardware**
 
 Follow [Wiring](#wiring). Test it on the bench before it goes in the mask.
 
-**5. Add your audio**
+**5. Change the audio (optional)**
 
-Save your two lines in `audio/reaction/` (see [Audio](#audio)), then:
+The repo already builds with its audio in place. To use your own two lines, save them in `audio/reaction/` (see [Audio](#audio)), then:
 
 ```bash
 python3 tools/wav2c.py
@@ -62,7 +62,7 @@ python3 tools/wav2c.py
 
 **6. Set the flags and knobs**
 
-In [src/config.h](src/config.h), set `DEBUG_LOG` to `0` (no serial chatter) and `TEST_MODE` to `0`. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
+In [src/config.h](src/config.h), set `DEBUG_LOG` to `0` (no serial chatter) and `TEST_MODE` to `0`. Change `AP_PASSWORD` too, since the default is public. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
 
 **7. Upload**
 
@@ -74,23 +74,28 @@ pio run -t upload
 
 Then switch the mains supply on. To watch it work, set `DEBUG_LOG 1` and run `pio device monitor`: each line shows the distance, whether someone is near and the sensor counters.
 
+**8. Calibrate on site**
+
+Set the trigger distances and the volume from your phone (see [Phone Page](#phone-page)).
+
 ## How It Works
 
 An ultrasonic median distance (the middle of the last five pings) decides one thing: is someone near? That logic is [src/presence.h](src/presence.h), plain C++ with no hardware in it, so it is tested on a PC (see [Tools](#tools)).
 
-- **Eyes** ([src/eyes.cpp](src/eyes.cpp)): a candle flicker computed in floating point and written to the strip 200 times a second, with error-diffusion dithering so the dimmest levels keep their colour.
+- **Eyes** ([src/eyes.cpp](src/eyes.cpp)): a candle flicker computed in floating point and written to the strip 200 times a second, with error-diffusion dithering so the dimmest levels keep their colour. While someone is near, the brightness follows the loudness of the audio instead, so it stays in step with the breathing.
 - **Audio** ([src/audio.cpp](src/audio.cpp)): one voice on the DAC, driven by an 8 kHz timer interrupt. It plays the murmur, rendered ahead into a small buffer by [src/murmur.cpp](src/murmur.cpp), the breathing loop or one of the spoken lines.
 - **The breathing and lines** are 8-bit 8 kHz audio stored as C arrays in the app image.
 - **Kept off the audio's back**: the ultrasonic echo is timed in an interrupt, and the LED strip goes out through the chip's RMT hardware, so neither holds up the 8 kHz audio.
 
 | File | What it does |
 |---|---|
-| [src/main.cpp](src/main.cpp) | the loop: murmur, arrivals and departures |
+| [src/main.cpp](src/main.cpp) | the loop: murmur, breathing, arrivals and departures |
 | [src/presence.h](src/presence.h) | near / away detection, the line gate and the line picker |
-| [src/eyes.cpp](src/eyes.cpp) | candle flicker and dithering |
+| [src/eyes.cpp](src/eyes.cpp) | candle flicker, breathing swell and dithering |
 | [src/audio.cpp](src/audio.cpp), [src/murmur.cpp](src/murmur.cpp) | the audio engine and the murmur synth |
 | [src/sensors.cpp](src/sensors.cpp) | ultrasonic |
-| [src/calibration.cpp](src/calibration.cpp) | the access point, the calibration page and the saved distances |
+| [src/calibration.cpp](src/calibration.cpp) | the access point, the page's requests and the saved settings |
+| [src/calibration_page.h](src/calibration_page.h) | the phone page itself |
 | [src/config.h](src/config.h) | every tunable, in one place |
 
 ## Wiring
@@ -127,19 +132,24 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 - **Leaving:** once they have been beyond 135 cm for 1.5 s, the breathing fades out over 1 s. The murmur returns after its usual random gap.
 - **Leave line:** if they were near for at least 3 s, there is a 2 in 3 chance of one line. The two take turns. After a line plays, no other plays for 3 minutes.
 
-## Calibrating
+## Phone Page
 
-The same page has a **volume** slider. It applies as soon as you let go and is saved. The amp's own pot still sets the loudest it can go.
-
-The trigger distances can be set on site, with no computer.
+The mask makes its own Wi-Fi network, with one page for on-site setup. No computer or internet is needed.
 
 1. Power the mask and join the Wi-Fi network **Whitlock** (password `borrower027`, set in [src/config.h](src/config.h)).
 2. Open `http://192.168.4.1`. If the phone complains that the network has no internet, stay connected.
-3. Stand where the mask should notice you and tap **use the live distance** under the first box.
-4. Step back to where it should let go and do the same for the second box. It must be at least 5 cm further than the first.
-5. Tap **save**.
 
-The gap between the two is the hysteresis: it stops someone on the edge from flickering in and out. A saved calibration survives power cycles and overrides `NEAR_CM` and `NEAR_HYST_CM`. **Restore defaults** removes it. Test mode and the install each keep their own.
+The page shows the live distance and whether someone counts as near.
+
+**Volume.** The slider applies as soon as you let go, and is saved. The amp's own pot still sets the loudest it can go.
+
+**Trigger distances.**
+
+1. Stand where the mask should notice you and tap **use the live distance** under the first box.
+2. Step back to where it should let go and do the same for the second box. It must be at least 5 cm further than the first.
+3. Tap **save**.
+
+Between the two distances nothing changes: the mask stays as it was, so someone standing on the edge doesn't flip it back and forth (hysteresis). Saved distances survive power cycles and override `NEAR_CM` and `NEAR_HYST_CM`. **Restore defaults** removes them. Test mode and the install each keep their own; the volume is shared.
 
 ## Audio
 
@@ -178,13 +188,16 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
 | `LINE_CHANCE_PLAYS`, `LINE_CHANCE_OUT_OF` | `2`, `3` | a leave line plays on 2 out of 3 departures |
 | `LINE_COOLDOWN_MS` | `180000` | minimum gap between two leave lines |
+| `AP_SSID`, `AP_PASSWORD` | `Whitlock`, `borrower027` | the phone page's network. Change the password before the install |
+| `DEFAULT_VOLUME_PERCENT` | `100` | volume until one is saved from the phone page |
 | `TEST_MODE` | `1` | shortens the range to 10 cm, the murmur gaps and the line cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a line |
 | `MURMUR_CUT_MS` | `300` | how fast the murmur cuts out when someone comes near |
 | `BREATH_FADE_IN_MS`, `BREATH_FADE_OUT_MS` | `1000`, `1000` | breathing fades |
 | `EYE_FAR_G`, `EYE_FAR_B` / `EYE_NEAR_G`, `EYE_NEAR_B` | `90`, `15` / `65`, `8` | green and blue next to red 255: lower is redder |
-| `BREATH_EYE_LOW`, `BREATH_EYE_HIGH` | `0.50`, `0.70` | eye level between breaths and on the loudest breath |\n| `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
+| `BREATH_EYE_LOW`, `BREATH_EYE_HIGH` | `0.50`, `0.70` | eye level between breaths and on the loudest breath |
+| `MURMUR_VOICES` | `4` | whisperers in the murmur, 1-8 |
 | `CANDLE_LO`, `CANDLE_HI`, `CANDLE_FLOOR` | `0.52`, `0.66`, `0.45` | the candle's range, and how low its deepest dip goes |
 
 ## Tools
@@ -208,7 +221,7 @@ The `inspiration/` folder holds an alternative murmur generator script and sampl
 ## Updating
 
 ```bash
-cd Halloween
+cd whitlock-seance
 git pull
 ```
 
@@ -225,7 +238,7 @@ pio run -t erase
 ## Known Issues
 
 - The defaults are bench settings (`TEST_MODE 1`, `DEBUG_LOG 1`). Set both to `0` before it goes live.
-- A wall or table within 135 cm of the ultrasonic can leave the mask breathing all the time. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
+- A wall or table closer than the "gone" distance (135 cm by default) can leave the mask breathing all the time. Check that the live distance reads well beyond it with nobody there, and re-aim if it doesn't.
 - The audio is 8 kHz and 8-bit, which is lo-fi by design.
 - The murmur is tuned by ear and by spectrum numbers, with one set of constants for all voices. The knobs are at the top of [src/murmur.cpp](src/murmur.cpp).
 - There is no battery monitoring. It is meant to run from a USB mains charger.
@@ -239,14 +252,15 @@ pio run -t erase
 | "Could not exclusively lock port" | Another monitor, or an earlier "upload and monitor" task, still has the port. Close it first. |
 | `echoes=0` and `timeouts` climbing in the log | The ultrasonic isn't getting 5 V, or TRIG/ECHO are wrong. Check the sensor's VCC, the divider, and that TRIG is on GPIO39 and ECHO on GPIO40. |
 | `d=` stuck near a small number with nobody there | The sensor is seeing the table or a wall. Re-aim it. |
-| No sound | Check the amp's VIN has 5 V, SD goes to GPIO11, the 100 nF cap's joints are good, and the module's pot isn't fully down. |
+| No sound | With nobody near, the murmur has silent gaps of up to 40 s. Check the volume slider, then that the amp's VIN has 5 V, SD goes to GPIO11, the 100 nF cap's joints are good, and the module's pot isn't fully down. |
+| No **Whitlock** network | Check the board has power. With `DEBUG_LOG 1`, the serial log prints `calibration: join` at start-up. |
 | Eyes dead or flickering colours | Check the strip's 5 V and GND, the 2 x 110 ohm on its data line, and that the common GND is joined. |
 | Board resets or behaves oddly when flashing | Master switch off, then USB from the computer only. Never both at once. |
 
 ## Planned Updates
 
 - Port the character of the best offline murmur renders (the overlapping, clearly distinct speakers) into the on-chip synth.
-- Tune the volume in the actual room.
+- Tune the volume and trigger distances in the actual room.
 - A demo clip or photos of the finished build.
 
 ## Safety
