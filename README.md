@@ -1,6 +1,6 @@
 # Whitlock
 
-A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes, and starts breathing when someone comes close. It runs on one ESP32-S2 with no wifi, no SD card and nothing that moves.
+A library séance display, set up for a Christmas re-run: a hollow 3D-printed mask that murmurs to itself and watches with candle-glow eyes, and starts breathing when someone comes close. It runs on one ESP32-S2 with no internet connection, no SD card and nothing that moves.
 
 ![Chip](https://img.shields.io/badge/chip-ESP32--S2-blue)
 ![Build](https://img.shields.io/badge/build-PlatformIO-orange)
@@ -12,7 +12,7 @@ A library séance display, set up for a Christmas re-run: a hollow 3D-printed ma
 - **The murmur is synthesised on the chip.** A crowd of whisperers that never loops, with no audio files and no flash used
 - **Candle-glow eyes.** Per-eye random flicker with its own temporal dithering, so the dim end stays smooth and amber
 - **Self-contained.** One speaker inside the mask, powered by a USB mains charger
-- **On-site knobs** at the top of one config file
+- **Calibrate from your phone.** The board makes its own Wi-Fi network with a page for setting the trigger distance
 
 This is the firmware and build notes for one installation, shared as-is. The story it tells: the mask is Whitlock, a 1926 borrower who never returned *Catalogue of Persons, Vol. II* (027.8 WHI), and the murmur is the collected borrowers.
 
@@ -90,6 +90,7 @@ An ultrasonic median distance (the middle of the last five pings) decides one th
 | [src/eyes.cpp](src/eyes.cpp) | candle flicker and dithering |
 | [src/audio.cpp](src/audio.cpp), [src/murmur.cpp](src/murmur.cpp) | the audio engine and the murmur synth |
 | [src/sensors.cpp](src/sensors.cpp) | ultrasonic |
+| [src/calibration.cpp](src/calibration.cpp) | the access point, the calibration page and the saved distances |
 | [src/config.h](src/config.h) | every tunable, in one place |
 
 ## Wiring
@@ -125,6 +126,18 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 - **Staying near:** they count as near until they are beyond 135 cm (120 + 15 cm of hysteresis).
 - **Leaving:** once they have been beyond 135 cm for 1.5 s, the breathing fades out over 1 s. The murmur returns after its usual random gap.
 - **Leave line:** if they were near for at least 3 s, there is a 2 in 3 chance of one line, never the same one twice running. After a line plays, no other plays for 3 minutes.
+
+## Calibrating
+
+The trigger distances can be set on site, with no computer.
+
+1. Power the mask and join the Wi-Fi network **Whitlock** (password `borrower027`, set in [src/config.h](src/config.h)).
+2. Open `http://192.168.4.1`. If the phone complains that the network has no internet, stay connected.
+3. Stand where the mask should notice you and tap **use the live distance** under the first box.
+4. Step back to where it should let go and do the same for the second box. It must be at least 5 cm further than the first.
+5. Tap **save**.
+
+The gap between the two is the hysteresis: it stops someone on the edge from flickering in and out. A saved calibration survives power cycles and overrides `NEAR_CM` and `NEAR_HYST_CM`. **Restore defaults** removes it. Test mode and the install each keep their own.
 
 ## Audio
 

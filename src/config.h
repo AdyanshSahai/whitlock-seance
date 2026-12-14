@@ -6,10 +6,11 @@
 #define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 
 // ============================ tune on site ===================================
-// the knobs expected to change once the mask is in place.
+// the knobs expected to change once the mask is in place. the two distances can also be calibrated from a
+// phone (see calibration.h); a saved calibration overrides the defaults here.
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
-constexpr float    NEAR_CM            = TV(120.0f, 10.0f);  // closer than this means someone is near (test 10 cm)
-constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
+constexpr float    NEAR_CM            = TV(120.0f, 10.0f);  // default: closer than this means someone is near
+constexpr float    NEAR_HYST_CM       = 15.0f;   // default: they stay near until beyond NEAR_CM + this
 constexpr uint32_t LINE_CHANCE_PLAYS  = 2;       // a leave line plays on this many ...
 constexpr uint32_t LINE_CHANCE_OUT_OF = 3;       // ... out of this many departures
 constexpr uint32_t LINE_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two leave lines (3 min; test 10 s)
@@ -18,6 +19,11 @@ constexpr uint32_t LINE_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap betwe
 #define DEBUG_LOG 1                 // serial status every 2s; set 0 for the install
 #define USE_AMP_SD 1                // 0 if your pam8302 clones have no usable sd pin
 constexpr uint8_t AMP_ON_LEVEL = HIGH;   // sd level that enables the amp
+
+// ============================ calibration access point =======================
+// the repo is public, so change the password before the install if that matters.
+constexpr const char* AP_SSID     = "Whitlock";
+constexpr const char* AP_PASSWORD = "borrower027";   // at least 8 characters
 
 // ======================= pins (esp32-s2-devkitm-1 gpio) ======================
 // header j1 (3v3/5v side): gpio4 led strip data, gpio11 amp sd, gpio17 dac (speaker).

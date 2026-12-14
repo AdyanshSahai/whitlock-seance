@@ -7,6 +7,18 @@
 // someone arrives the moment the distance drops below nearCm. they stay present while closer than
 // nearCm + hystCm, and are gone once beyond that for goneMs.
 
+// the two calibrated distances. the gap between them is the hysteresis.
+struct Thresholds {
+  float enterCm;   // closer than this: someone has arrived
+  float exitCm;    // further than this: they are leaving
+
+  constexpr bool valid() const {
+    return enterCm >= kMinEnterCm && exitCm <= kMaxExitCm && exitCm - enterCm >= kMinGapCm;
+  }
+
+  static constexpr float kMinEnterCm = 5, kMaxExitCm = 400, kMinGapCm = 5;   // sensor range, and least gap
+};
+
 struct PresenceParams {
   float nearCm, hystCm;
   uint32_t goneMs;       // out of range this long to count as gone
@@ -38,6 +50,13 @@ class Presence {
   }
 
   bool present() const { return present_; }
+
+  Thresholds thresholds() const { return {params_.nearCm, params_.nearCm + params_.hystCm}; }
+
+  void setThresholds(const Thresholds& t) {
+    params_.nearCm = t.enterCm;
+    params_.hystCm = t.exitCm - t.enterCm;
+  }
 
  private:
   PresenceParams params_;

@@ -1,6 +1,7 @@
 // whitlock seance display. see README.md for wiring and tuning.
 #include <Arduino.h>
 #include "audio.h"
+#include "calibration.h"
 #include "config.h"
 #include "eyes.h"
 #include "presence.h"
@@ -113,6 +114,7 @@ void setup() {
   audio::begin();
   eyes.begin();
   ultrasonic.begin();
+  calibration::begin(presence, ultrasonic);
 
   murmurToggleAt = millis() + randomBetween(STARTUP_MURMUR_MIN_MS, STARTUP_MURMUR_MAX_MS);
   LOG("whitlock up\n");
@@ -122,6 +124,7 @@ void loop() {
   const uint32_t now = millis();
   ultrasonic.update(now);
   audio::pump();
+  calibration::handle();
   if (now - lastEyes >= EYE_UPDATE_MS) {  // eyes run faster than the logic for smooth dithering
     lastEyes = now;
     eyes.update(now, presence.present());

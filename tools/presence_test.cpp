@@ -63,6 +63,19 @@ int main() {
     }
     CHECK(seen == 0xF, "every line gets picked");
   }
+  {  // calibrated thresholds take effect, and bad pairs are refused
+    Sim s;
+    s.presence.setThresholds({40, 60});
+    s.hold(45, 1000);
+    CHECK(!s.presence.present(), "45 cm is outside a 40 cm threshold");
+    s.hold(39, 20); s.hold(59, 3000);
+    CHECK(s.presence.present(), "59 cm is inside the hysteresis");
+    s.hold(61, 2000);
+    CHECK(!s.presence.present(), "gone past 60 cm");
+    CHECK(!(Thresholds{100, 102}).valid(), "gap too small");
+    CHECK(!(Thresholds{100, 80}).valid(), "exit inside enter");
+    CHECK((Thresholds{120, 135}).valid(), "defaults are fine");
+  }
   printf(fails ? "\n%d FAILED\n" : "all presence tests passed\n", fails);
   return fails ? 1 : 0;
 }
