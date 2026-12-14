@@ -1,18 +1,19 @@
 #pragma once
 #include <Arduino.h>
 
+// TEST_MODE 1 squeezes the murmur stretches, gaps and "wait" cooldown for bench testing. set 0 for the install.
+#define TEST_MODE 1
+#define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
+
 // ============================ tune on site ===================================
 // the knobs expected to change once the mask is in place.
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
 constexpr float    NEAR_CM            = 90.0f;   // closer than this means someone is near
 constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
 constexpr uint32_t WAIT_CHANCE_ONE_IN = 3;       // "wait" plays on 1 in this many departures
-constexpr uint32_t WAIT_COOLDOWN_MS   = 180000;  // minimum gap between two plays of "wait" (3 min)
+constexpr uint32_t WAIT_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two plays of "wait" (3 min; test 10 s)
 
 // ============================ build options ==================================
-// TEST_MODE 1 squeezes the murmur stretches and gaps for bench testing. keep 0 for the install.
-#define TEST_MODE 0
-#define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 #define DEBUG_LOG 1                 // serial status every 2s; set 0 for the install
 #define USE_AMP_SD 1                // 0 if your pam8302 clones have no usable sd pin
 constexpr uint8_t AMP_ON_LEVEL = HIGH;   // sd level that enables the amp

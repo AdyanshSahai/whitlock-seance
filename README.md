@@ -64,7 +64,7 @@ Until you do, the build uses a synthesised placeholder tone.
 
 **6. Set the flags and knobs**
 
-In [src/config.h](src/config.h), set `DEBUG_LOG` to `0` (no serial chatter) and check that `TEST_MODE` is `0`. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
+In [src/config.h](src/config.h), set `DEBUG_LOG` to `0` (no serial chatter) and `TEST_MODE` to `0`. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
 
 **7. Upload**
 
@@ -157,7 +157,7 @@ Everything is in [src/config.h](src/config.h). The first five are at the top of 
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
 | `WAIT_CHANCE_ONE_IN` | `3` | "wait" plays on 1 in this many departures |
 | `WAIT_COOLDOWN_MS` | `180000` | minimum gap between two plays of "wait" |
-| `TEST_MODE` | `0` | `1` squeezes the murmur stretches and gaps for bench testing |
+| `TEST_MODE` | `1` | squeezes the murmur stretches, gaps and "wait" cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a "wait" |
 | `EYE_FADE_OUT_MS`, `EYE_FADE_IN_MS` | `2000`, `1800` | how fast the eyes go dark and come back |
@@ -202,7 +202,7 @@ pio run -t erase
 ## Known Issues
 
 - The "wait" clip in this repo is a synthesised placeholder until you add your own recording.
-- `DEBUG_LOG` defaults to `1`. Set it to `0` before it goes live.
+- The defaults are bench settings (`TEST_MODE 1`, `DEBUG_LOG 1`). Set both to `0` before it goes live.
 - A wall or table within 105 cm of the ultrasonic can leave the mask permanently dark and silent. Check that `d=` reads well beyond that with nobody there, and re-aim if it doesn't.
 - The audio is 8 kHz and 8-bit, which is lo-fi by design.
 - The murmur is tuned by ear and by spectrum numbers, with one set of constants for all voices. The knobs are at the top of [src/murmur.cpp](src/murmur.cpp).
