@@ -31,7 +31,7 @@ void Ultrasonic::push(float cm) {
   head_ = (head_ + 1) % US_WINDOW;
   float s[US_WINDOW];
   memcpy(s, samples_, sizeof(s));
-  for (uint8_t i = 1; i < US_WINDOW; i++) {  // insertion sort, tiny N
+  for (uint8_t i = 1; i < US_WINDOW; i++) {  // insertion sort, tiny n
     float v = s[i];
     int8_t j = i - 1;
     while (j >= 0 && s[j] > v) { s[j + 1] = s[j]; j--; }
@@ -54,8 +54,7 @@ void Ultrasonic::update(uint32_t now) {
     return;
   }
   if (g_done) {
-    lastPulse_ = g_fall - g_rise;
-    float cm = lastPulse_ / 58.0f;
+    const float cm = (g_fall - g_rise) / 58.0f;  // us of echo pulse -> cm
     echoes_++;
     waiting_ = false;
     push((cm < 2.0f || cm > 400.0f) ? US_NO_ECHO_CM : cm);
