@@ -9,7 +9,6 @@
 #include "sensors.h"
 
 static Ultrasonic us;
-static IrSensor ir;
 static Battery bat;
 static Eyes eyes;
 static Presence presence(PresenceParams{TIER_NEAR_CM, TIER_MID_CM, TIER_FAR_CM, TIER_HYST_CM, LEAVE_CM,
@@ -21,10 +20,9 @@ static Tier tier = TIER_IDLE;
 static bool murmurOn = false;
 static uint32_t murmurNext = 0, murmurEnd = 0;
 
-// pools: book lines (CLIPS_NOTTHAT) and reactions (CLIPS_REACT)
-static int8_t lastNotThat = -1, lastReact = -1;
+// reaction pool (CLIPS_REACT)
+static int8_t lastReact = -1;
 static uint32_t reactPendingAt = 0, reactCooldownUntil = 0;
-static uint32_t irCooldownUntil = 0;
 static uint32_t busyNext = 0;
 
 static uint32_t lastTick = 0, lastLog = 0, lastEyes = 0;
@@ -94,18 +92,6 @@ static void onLeave(uint32_t now) {
   reactPendingAt = now + REACT_DELAY_MS;
 }
 
-static void onBook(uint32_t now) {
-  audio::stop(audio::CH_MURMUR, MURMUR_HUSH_MS);  // the voices stop speaking for Whitlock
-  murmurOn = false;
-  murmurNext = now + rnd(MURMUR_OFF_MIN_MS, MURMUR_OFF_MAX_MS) + 3000;
-  irCooldownUntil = now + IR_COOLDOWN_MS;
-  reactPendingAt = 0;
-  eyes.flashBoth(1.0f, 0, BOOK_HOLD_MS, BOOK_DECAY_MS);
-  const Clip* c = pick(CLIPS_NOTTHAT, N_NOTTHAT, lastNotThat);
-  if (c) audio::play(audio::CH_LINES, *c, false, 30);
-  LOG("book\n");
-}
-
 // Busy mode (someone has stood close for 2+ min): keep the display from sitting dead.
 static void busyEvent(uint32_t now) {
   bool dark = !FRIDAY_MODE && tier == TIER_NEAR;       // only when the eyes are dark is a glint visible
@@ -134,11 +120,6 @@ static void updatePresence(uint32_t now) {
     busyEvent(now);
     busyNext = now + rnd(BUSY_EVERY_MIN_MS, BUSY_EVERY_MAX_MS);
   }
-}
-
-static void handleIr(uint32_t now) {
-  ir.update(now);
-  if (ir.rose() && now >= irCooldownUntil) onBook(now);
 }
 
 static bool agitatedNow() { return FRIDAY_MODE && tier >= (Tier)FRIDAY_AGITATE_TIER; }
@@ -173,7 +154,6 @@ static void tick(uint32_t now) {
 #endif
 
   updatePresence(now);
-  handleIr(now);
   murmurScheduler(now);
   reactionScheduler(now);
 
@@ -195,9 +175,9 @@ static void tick(uint32_t now) {
 #if DEBUG_LOG
   if (now - lastLog >= 2000) {
     lastLog = now;
-    LOG("d=%.0fcm tier=%d busy=%d echoes=%lu timeouts=%lu ir=%d | pins: echo=%d irpin=%d\n",
+    LOG("d=%.0fcm tier=%d busy=%d echoes=%lu timeouts=%lu | echo pin=%d\n",
         us.distanceCm(), (int)tier, presence.busy(), (unsigned long)us.echoes(), (unsigned long)us.timeouts(),
-        ir.present(), digitalRead(PIN_US_ECHO), digitalRead(PIN_IR));
+        digitalRead(PIN_US_ECHO));
   }
 #endif
 }
@@ -217,7 +197,6 @@ void setup() {
   audio::begin();
   eyes.begin();
   us.begin();
-  ir.begin();
   bat.begin();
 
   uint32_t now = millis();

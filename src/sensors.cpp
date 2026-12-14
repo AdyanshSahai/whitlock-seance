@@ -66,18 +66,6 @@ void Ultrasonic::update(uint32_t now) {
   }
 }
 
-// ------------------------------------------------------------------------ IR
-void IrSensor::begin() { pinMode(PIN_IR, INPUT); }  // module has its own pull-up
-
-void IrSensor::update(uint32_t now) {
-#if IR_ACTIVE_LOW
-  bool raw = digitalRead(PIN_IR) == LOW;
-#else
-  bool raw = digitalRead(PIN_IR) == HIGH;
-#endif
-  if (d_.update(raw, now, IR_DEBOUNCE_MS) && d_.stable) rose_ = true;
-}
-
 // ------------------------------------------------------------------- battery
 void Battery::begin() {
   analogSetPinAttenuation(PIN_BAT_SENSE, ADC_11db);

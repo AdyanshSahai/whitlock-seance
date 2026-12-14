@@ -2,18 +2,6 @@
 #include <Arduino.h>
 #include "config.h"
 
-struct Debounced {
-  bool stable = false, cand = false;
-  uint32_t candSince = 0;
-  // returns true when the stable value changed
-  bool update(bool raw, uint32_t now, uint32_t ms) {
-    if (raw == stable) { cand = stable; return false; }
-    if (raw != cand) { cand = raw; candSince = now; return false; }
-    if (now - candSince >= ms) { stable = raw; return true; }
-    return false;
-  }
-};
-
 // HC-SR04: non-blocking (echo timed in an edge ISR), median of the last few pings.
 // Tiers / hysteresis live in presence.h.
 class Ultrasonic {
@@ -34,19 +22,6 @@ class Ultrasonic {
   bool waiting_ = false;
   uint32_t lastPing_ = 0;
   uint32_t echoes_ = 0, timeouts_ = 0, lastPulse_ = 0;
-};
-
-// FC-51: debounced, edge event on "something placed".
-class IrSensor {
- public:
-  void begin();
-  void update(uint32_t now);
-  bool present() const { return d_.stable; }
-  bool rose() { bool r = rose_; rose_ = false; return r; }  // consumed
-
- private:
-  Debounced d_;
-  bool rose_ = false;
 };
 
 class Battery {

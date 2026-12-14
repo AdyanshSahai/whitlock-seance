@@ -3,7 +3,7 @@
 
 // ======================= pins (ESP32-S2-DevKitM-1 GPIO) ======================
 // Header J1 (3V3/5V side): GPIO4 LED strip data, GPIO11 amp SD, GPIO17 DAC (speaker).
-// Header J3 (RST side):   GPIO39 trig, GPIO40 echo, GPIO36 IR  (the two sensors together).
+// Header J3 (RST side):   GPIO39 trig, GPIO40 echo.
 // GPIO18 drives the board's onboard RGB LED and is not used for audio any more.
 constexpr uint8_t PIN_DAC           = 17;  // DAC1 -> 100nF -> PAM8302 IN+ (one speaker, inside the mask)
 constexpr uint8_t PIN_AMP_SD        = 11;  // PAM8302 SD
@@ -11,7 +11,6 @@ constexpr uint8_t PIN_LED_DATA      = 4;   // WS2812 data via 220R (J1, 3V3/5V s
 constexpr uint8_t PIN_UNUSED_RGB    = 18;  // onboard RGB LED data (DAC2): held low, not used
 constexpr uint8_t PIN_US_TRIG       = 39;  // HC-SR04 trig (J3, RST side; MTCK/JTAG pin, plain GPIO here)
 constexpr uint8_t PIN_US_ECHO       = 40;  // HC-SR04 echo (J3, RST side; MTDO/JTAG pin, plain GPIO here), through the divider
-constexpr uint8_t PIN_IR            = 36;  // FC-51 OUT (J3, RST side, with the ultrasonic)
 constexpr uint8_t PIN_BAT_SENSE     = 1;   // cell+ -> 100k -> pin -> 100k -> GND (+100nF at pin)
 constexpr uint8_t PIN_PERIPH_EN     = 13;  // HIGH = switched 5V rail on (only if USE_PERIPH_SWITCH)
 
@@ -30,7 +29,6 @@ constexpr uint8_t PIN_PERIPH_EN     = 13;  // HIGH = switched 5V rail on (only i
 #define USE_PERIPH_SWITCH 0         // 1 if you built the P-FET switched 5V rail (bare cells)
 #define USE_AMP_SD 1                // 0 if your PAM8302 clones have no usable SD pin
 constexpr uint8_t AMP_ON_LEVEL = HIGH;   // SD level that enables the amp
-#define IR_ACTIVE_LOW 1             // FC-51: OUT goes LOW when something is in front
 #define LED_COUNT 8
 constexpr uint8_t EYE_LEFT_FIRST  = 0;   // LEDs 0..3
 constexpr uint8_t EYE_RIGHT_FIRST = 4;   // LEDs 4..7
@@ -128,10 +126,6 @@ constexpr uint32_t BUSY_CLEAR_MS = TV(60000, 10000);
 constexpr uint16_t BUSY_SOUND_GAIN = 154;                   // 60% of 256
 constexpr float    BUSY_EYE_PEAK = 0.39f;                   // perceived level = half of idle brightness
 constexpr uint32_t BUSY_EYE_UP_MS = 1500, BUSY_EYE_DOWN_MS = 1500;
-
-constexpr uint32_t IR_DEBOUNCE_MS = 150;
-constexpr uint32_t IR_COOLDOWN_MS = TV(20000, 3000);
-constexpr uint32_t BOOK_HOLD_MS = 1200, BOOK_DECAY_MS = 1800;
 
 // ============================ battery ========================================
 constexpr float BAT_DIVIDER = 2.0f;             // 100k/100k
