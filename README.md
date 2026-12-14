@@ -62,7 +62,7 @@ python3 tools/wav2c.py
 
 **6. Set the flags and knobs**
 
-In [src/config.h](src/config.h), set `DEBUG_LOG` to `0` (no serial chatter) and `TEST_MODE` to `0`. Change `AP_PASSWORD` too, since the default is public. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
+In [src/config.h](src/config.h), check that `TEST_MODE` and `DEBUG_LOG` are `0`. Change `AP_PASSWORD` too, since the default is public. `CANDLE_BRIGHTNESS` at the top of the file is the one to adjust once the strip is in the mask.
 
 **7. Upload**
 
@@ -190,8 +190,8 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | `LINE_COOLDOWN_MS` | `180000` | minimum gap between two leave lines |
 | `AP_SSID`, `AP_PASSWORD` | `Whitlock`, `borrower027` | the phone page's network. Change the password before the install |
 | `DEFAULT_VOLUME_PERCENT` | `100` | volume until one is saved from the phone page |
-| `TEST_MODE` | `1` | shortens the range to 10 cm, the murmur gaps and the line cooldown for bench testing. **Set to `0` for the install** |
-| `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
+| `TEST_MODE` | `0` | `1` shortens the range to 10 cm, the murmur gaps and the line cooldown for bench testing |
+| `DEBUG_LOG` | `0` | `1` prints serial status every 2 s |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a line |
 | `MURMUR_CUT_MS` | `300` | how fast the murmur cuts out when someone comes near |
 | `BREATH_FADE_IN_MS`, `BREATH_FADE_OUT_MS` | `1000`, `1000` | breathing fades |
@@ -237,7 +237,6 @@ pio run -t erase
 
 ## Known Issues
 
-- The defaults are bench settings (`TEST_MODE 1`, `DEBUG_LOG 1`). Set both to `0` before it goes live.
 - A wall or table closer than the "gone" distance (135 cm by default) can leave the mask breathing all the time. Check that the live distance reads well beyond it with nobody there, and re-aim if it doesn't.
 - The audio is 8 kHz and 8-bit, which is lo-fi by design.
 - The murmur is tuned by ear and by spectrum numbers, with one set of constants for all voices. The knobs are at the top of [src/murmur.cpp](src/murmur.cpp).

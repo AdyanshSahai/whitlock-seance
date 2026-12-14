@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // TEST_MODE 1 shortens the range, gaps and cooldown for the bench. set 0 for the install.
-#define TEST_MODE 1
+#define TEST_MODE 0
 #define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 
 // ============================ tune on site ===================================
@@ -16,7 +16,7 @@ constexpr uint32_t LINE_CHANCE_OUT_OF = 3;       // ... out of this many departu
 constexpr uint32_t LINE_COOLDOWN_MS   = TV(180000, 10000);  // minimum gap between two leave lines (3 min; test 10 s)
 
 // ============================ build options ==================================
-#define DEBUG_LOG 1                 // serial status every 2s; set 0 for the install
+#define DEBUG_LOG 0                 // 1: serial status every 2s, for bench debugging
 #define USE_AMP_SD 1                // 0 if your pam8302 clones have no usable sd pin
 constexpr uint8_t AMP_ON_LEVEL = HIGH;   // sd level that enables the amp
 
