@@ -153,11 +153,11 @@ Everything is in [src/config.h](src/config.h). The first six are at the top of t
 | Key | Default | What it does |
 |---|---|---|
 | `CANDLE_BRIGHTNESS` | `120` | eye brightness (0-255 on the red channel). Lower if it's too bright |
-| `NEAR_CM` | `120` | closer than this means someone is near |
+| `NEAR_CM` | `120` (`10` in test mode) | closer than this means someone is near |
 | `NEAR_HYST_CM` | `15` | extra distance needed to count as having moved away |
 | `WAIT_CHANCE_PLAYS`, `WAIT_CHANCE_OUT_OF` | `2`, `3` | "wait" plays on 2 out of 3 departures |
 | `WAIT_COOLDOWN_MS` | `180000` | minimum gap between two plays of "wait" |
-| `TEST_MODE` | `1` | shortens the "wait" cooldown for bench testing. **Set to `0` for the install** |
+| `TEST_MODE` | `1` | shortens the range to 10 cm and the "wait" cooldown for bench testing. **Set to `0` for the install** |
 | `DEBUG_LOG` | `1` | serial status every 2 s. Set to `0` for the install |
 | `GONE_MS`, `MIN_VISIT_MS` | `1500`, `3000` | how long away counts as gone, and the shortest visit that can get a "wait" |
 | `MURMUR_FADE_MS` | `1000` | how long the murmur takes to fade in and out |

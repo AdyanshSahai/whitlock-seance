@@ -1,14 +1,14 @@
 #pragma once
 #include <Arduino.h>
 
-// TEST_MODE 1 shortens the "wait" cooldown for bench testing. set 0 for the install.
+// TEST_MODE 1 shortens the range and "wait" cooldown for the bench. set 0 for the install.
 #define TEST_MODE 1
 #define TV(normal, test) ((TEST_MODE) ? (test) : (normal))
 
 // ============================ tune on site ===================================
 // the knobs expected to change once the mask is in place.
 constexpr float    CANDLE_BRIGHTNESS  = 120.0f;  // red channel at full level, 0-255. lower = dimmer
-constexpr float    NEAR_CM            = 120.0f;  // closer than this means someone is near
+constexpr float    NEAR_CM            = TV(120.0f, 10.0f);  // closer than this means someone is near (test 10 cm)
 constexpr float    NEAR_HYST_CM       = 15.0f;   // they stay near until beyond NEAR_CM + this
 constexpr uint32_t WAIT_CHANCE_PLAYS  = 2;       // "wait" plays on this many ...
 constexpr uint32_t WAIT_CHANCE_OUT_OF = 3;       // ... out of this many departures
