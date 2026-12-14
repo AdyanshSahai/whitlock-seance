@@ -15,11 +15,11 @@ constexpr int   kRate = 8000;
 constexpr float kPi = 3.14159265f;
 constexpr int   kCtl = 64;              // filters retuned every 64 samples (8 ms), as in murmur.cpp
 constexpr float kPeak = 0.75f;          // loudest sample, as a fraction of full scale
-constexpr float kThroatPole = 0.90f;                        // the main resonance
-constexpr float kMouthPole  = 0.85f, kMouthMix = 0.45f;
-constexpr float kAirPole    = 0.70f, kAirMix = 0.12f;       // faint top-end hiss
+constexpr float kThroatPole = 0.96f;                        // the main resonance
+constexpr float kMouthPole  = 0.94f, kMouthMix = 0.45f;
+constexpr float kAirPole    = 0.82f, kAirMix = 0.12f;       // faint top-end hiss
 constexpr float kThumpSmooth = 0.11f;   // low-pass step for the thump, about 150 Hz
-constexpr float kFlutter = 0.07f;       // depth of the uneven wobble in the airflow
+constexpr float kFlutter = 0.015f;       // depth of the uneven wobble in the airflow
 
 // one half of a breath. formants glide from start to end over the phase.
 struct Phase {
@@ -30,10 +30,10 @@ struct Phase {
   float thump;         // amount of low rumble
   float throatHz, mouthHz, airHz;   // resonances: every exhale one sits below its inhale one
 };
-constexpr Phase kInhale = {0.61f, 0.50f, 0.8f, 0.55f, 0.0f, 1500, 550, 3100};
-constexpr Phase kExhale = {0.70f, 0.32f, 1.3f, 1.00f, 1.6f,  850, 330, 2100};
+constexpr Phase kInhale = {0.61f, 0.50f, 0.8f, 0.55f, 0.0f, 1300, 480, 2700};
+constexpr Phase kExhale = {0.70f, 0.32f, 1.3f, 1.00f, 1.0f,  750, 300, 1800};
 
-constexpr float kTimingJitter = 0.15f;  // no two breaths quite the same length
+constexpr float kTimingJitter = 0.02f;  // healthy breaths are very alike: only a hint of difference
 
 struct Resonator {
   float c1 = 0, c2 = 0, gain = 0, y1 = 0, y2 = 0;
