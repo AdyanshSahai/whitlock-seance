@@ -19,6 +19,5 @@ void setMurmurGain(uint16_t g256);  // 256 = normal; raise to make the murmur lo
 void pump();  // call every loop(): keeps the murmur sample buffer topped up
 bool active(Ch ch);
 void service(uint32_t now);  // call often: mutes idle amps
-void shutdown();             // stop ISR, DACs to midpoint, amps off
 
 }  // namespace audio

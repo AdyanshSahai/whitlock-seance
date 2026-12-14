@@ -197,22 +197,4 @@ void service(uint32_t now) {
   }
 }
 
-void shutdown() {
-  if (g_timer) {
-#if ESP_ARDUINO_VERSION_MAJOR >= 3
-    timerEnd(g_timer);
-#else
-    timerAlarmDisable(g_timer);
-    timerEnd(g_timer);
-#endif
-    g_timer = nullptr;
-  }
-  g_ch[0].active = false;
-  g_ch[1].active = false;
-  dacWrite(PIN_DAC, 128);
-#if USE_AMP_SD
-  digitalWrite(PIN_AMP_SD, !AMP_ON_LEVEL);
-#endif
-}
-
 }  // namespace audio

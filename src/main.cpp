@@ -1,7 +1,5 @@
 // Whitlock seance display. See README.md for wiring and tuning.
 #include <Arduino.h>
-#include <driver/gpio.h>
-#include <esp_sleep.h>
 #include "audio.h"
 #include "config.h"
 #include "eyes.h"
@@ -9,7 +7,6 @@
 #include "sensors.h"
 
 static Ultrasonic us;
-static Battery bat;
 static Eyes eyes;
 static Presence presence(PresenceParams{TIER_NEAR_CM, TIER_MID_CM, TIER_FAR_CM, TIER_HYST_CM, LEAVE_CM,
                                         TIER_DWELL_MS, NEAR_DWELL_MS, LEAVE_GONE_MS, LEAVE_MIN_ENGAGED_MS,
@@ -37,28 +34,6 @@ static const Clip* pick(const Clip* arr, uint8_t n, int8_t& last) {
   if (n > 1 && i == last) i = (i + 1) % n;  // never the same clip twice running
   last = i;
   return &arr[i];
-}
-
-// Battery cutoff. The rail is protected by the cell PCB; this just stops the load first.
-static void goDead(const char* why) {
-  LOG("dead: %s\n", why);
-  audio::shutdown();
-  eyes.off();
-  pinMode(PIN_LED_DATA, INPUT);
-  gpio_reset_pin((gpio_num_t)PIN_LED_DATA);
-  gpio_set_direction((gpio_num_t)PIN_LED_DATA, GPIO_MODE_OUTPUT);
-  gpio_set_level((gpio_num_t)PIN_LED_DATA, 0);
-  gpio_hold_en((gpio_num_t)PIN_LED_DATA);
-#if USE_PERIPH_SWITCH
-  digitalWrite(PIN_PERIPH_EN, LOW);
-  gpio_hold_en((gpio_num_t)PIN_PERIPH_EN);
-#endif
-#if USE_AMP_SD
-  gpio_hold_en((gpio_num_t)PIN_AMP_SD);
-#endif
-  gpio_deep_sleep_hold_en();
-  delay(50);
-  esp_deep_sleep_start();  // no wake source: stays down until power-cycled
 }
 
 // ------------------------------------------------------------------ events
@@ -148,11 +123,6 @@ static void reactionScheduler(uint32_t now) {
 }
 
 static void tick(uint32_t now) {
-  bat.update(now);
-#if BATTERY_CUTOFF
-  if (bat.low()) goDead("battery");
-#endif
-
   updatePresence(now);
   murmurScheduler(now);
   reactionScheduler(now);
@@ -186,18 +156,12 @@ void setup() {
 #if DEBUG_LOG
   Serial.begin(115200);
 #endif
-#if USE_PERIPH_SWITCH
-  pinMode(PIN_PERIPH_EN, OUTPUT);
-  digitalWrite(PIN_PERIPH_EN, HIGH);
-  delay(150);
-#endif
   // Keep the onboard RGB LED's data line quiet; nothing is wired to GPIO18 now.
   pinMode(PIN_UNUSED_RGB, OUTPUT);
   digitalWrite(PIN_UNUSED_RGB, LOW);
   audio::begin();
   eyes.begin();
   us.begin();
-  bat.begin();
 
   uint32_t now = millis();
   murmurNext = now + rnd(STARTUP_MURMUR_MIN_MS, STARTUP_MURMUR_MAX_MS);

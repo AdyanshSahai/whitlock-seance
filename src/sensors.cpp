@@ -65,20 +65,3 @@ void Ultrasonic::update(uint32_t now) {
     push(US_NO_ECHO_CM);
   }
 }
-
-// ------------------------------------------------------------------- battery
-void Battery::begin() {
-  analogSetPinAttenuation(PIN_BAT_SENSE, ADC_11db);
-}
-
-void Battery::update(uint32_t now) {
-  if (init_ && now - last_ < 1000) return;
-  last_ = now;
-  uint32_t sum = 0;
-  for (uint8_t i = 0; i < 16; i++) sum += analogReadMilliVolts(PIN_BAT_SENSE);
-  float mv = (sum / 16.0f) * BAT_DIVIDER * BAT_CAL;
-  if (!init_) { avg_ = mv; init_ = true; }
-  else avg_ += (mv - avg_) * 0.1f;  // ~10 s smoothing; sags under audio bursts get averaged out
-  if (avg_ < BAT_LOW_MV) { if (lowCount_ < 255) lowCount_++; }
-  else lowCount_ = 0;
-}

@@ -23,17 +23,3 @@ class Ultrasonic {
   uint32_t lastPing_ = 0;
   uint32_t echoes_ = 0, timeouts_ = 0, lastPulse_ = 0;
 };
-
-class Battery {
- public:
-  void begin();
-  void update(uint32_t now);  // samples once a second
-  uint16_t mv() const { return (uint16_t)avg_; }
-  bool low() const { return lowCount_ >= BAT_LOW_SECONDS; }
-
- private:
-  float avg_ = 0;
-  bool init_ = false;
-  uint8_t lowCount_ = 0;
-  uint32_t last_ = 0;
-};
