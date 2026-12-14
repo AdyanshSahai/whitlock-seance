@@ -32,11 +32,6 @@
 <line x1="124" y1="130" x2="124" y2="121" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
 <line x1="114" y1="121" x2="134" y2="121" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
 <text x="124" y="116" font-size="12" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica,Arial,sans-serif">+5V</text>
-<text x="158" y="169" font-size="13" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">3V3</text>
-<line x1="124" y1="165" x2="150" y2="165" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<line x1="124" y1="165" x2="124" y2="156" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<line x1="114" y1="156" x2="134" y2="156" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<text x="124" y="151" font-size="12" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica,Arial,sans-serif">+3V3</text>
 <text x="158" y="204" font-size="13" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">GND</text>
 <line x1="124" y1="200" x2="150" y2="200" stroke="#222" stroke-width="2" stroke-linecap="round"/>
 <line x1="124" y1="200" x2="124" y2="206" stroke="#222" stroke-width="2" stroke-linecap="round"/>
@@ -49,8 +44,6 @@
 <text x="442" y="322" font-size="9" text-anchor="end" fill="#0a4fa0" font-weight="normal" font-family="Helvetica,Arial,sans-serif">J3 (RST side, bottom row)</text>
 <text x="442" y="349" font-size="13" text-anchor="end" fill="#0a4fa0" font-weight="bold" font-family="Helvetica,Arial,sans-serif">GPIO40</text>
 <text x="442" y="362" font-size="9" text-anchor="end" fill="#0a4fa0" font-weight="normal" font-family="Helvetica,Arial,sans-serif">J3 (RST side, bottom row)</text>
-<text x="442" y="554" font-size="13" text-anchor="end" fill="#0a4fa0" font-weight="bold" font-family="Helvetica,Arial,sans-serif">GPIO36</text>
-<text x="442" y="567" font-size="9" text-anchor="end" fill="#0a4fa0" font-weight="normal" font-family="Helvetica,Arial,sans-serif">J3 (RST side, bottom row)</text>
 <text x="442" y="726" font-size="13" text-anchor="end" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">GPIO17</text>
 <text x="442" y="739" font-size="9" text-anchor="end" fill="#777" font-weight="normal" font-family="Helvetica,Arial,sans-serif">J1 (3V3 / 5V side, top row)</text>
 <text x="442" y="786" font-size="13" text-anchor="end" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">GPIO11</text>
@@ -58,45 +51,39 @@
 <text x="162" y="250" font-size="11" text-anchor="start" fill="#222" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Notes</text>
 <text x="162" y="267" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Pins are drawn on one edge for</text>
 <text x="162" y="284" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  tidiness. Blue = J3 (RST side):</text>
-<text x="162" y="301" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  GPIO36, 39, 40 (both sensors).</text>
+<text x="162" y="301" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  GPIO39 and 40 (the ultrasonic).</text>
 <text x="162" y="318" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  J1 (3V3/5V side): 4, 11, 17</text>
 <text x="162" y="335" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  (strip and speaker amp).</text>
-<text x="162" y="352" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- The IR is powered from the 3V3</text>
-<text x="162" y="369" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  pin on J1 even though its signal</text>
-<text x="162" y="386" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  is on J3.</text>
-<text x="162" y="403" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- ONE speaker, inside the mask.</text>
-<text x="162" y="420" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  The murmur and Whitlock's lines</text>
-<text x="162" y="437" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  are mixed in firmware onto the</text>
-<text x="162" y="454" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  single DAC (GPIO17). Murmur</text>
-<text x="162" y="471" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  stops dead on approach.</text>
-<text x="162" y="488" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- ESP 5V and GND pins are the</text>
-<text x="162" y="505" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  same nets as the +5V and GND</text>
-<text x="162" y="522" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  rails. The USB-PD board feeds</text>
-<text x="162" y="539" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  the rails.</text>
-<text x="162" y="556" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- To flash: master switch OFF,</text>
-<text x="162" y="573" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  then USB from the computer into</text>
-<text x="162" y="590" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  the ESP only. Never both.</text>
-<text x="162" y="607" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- USB-PD board: all 3 switches</text>
-<text x="162" y="624" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  OFF = 5V (CFG 000).</text>
-<text x="162" y="641" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Use no other combination.</text>
-<text x="162" y="658" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Echo divider: one 2.2k on top,</text>
-<text x="162" y="675" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  two 2.2k in series below.</text>
-<text x="162" y="692" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Node goes to GPIO40.</text>
-<text x="162" y="709" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Nothing filters ECHO or TRIG.</text>
-<text x="162" y="726" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Noise is handled in firmware</text>
-<text x="162" y="743" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  (median of 5 pings).</text>
-<text x="162" y="760" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- 104 ceramic = 100nF, in series</text>
-<text x="162" y="777" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  with the audio signal.</text>
-<text x="162" y="794" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Do NOT ground either</text>
-<text x="162" y="811" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  transducer lead.</text>
-<text x="162" y="828" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- PAM module pot = volume,</text>
-<text x="162" y="845" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  start fully down.</text>
-<text x="162" y="862" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- If FC-51 needs 5V: VCC to the</text>
-<text x="162" y="879" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  +5V rail, 18k from OUT to GND,</text>
-<text x="162" y="896" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  check OUT is 2.6-3.4V first.</text>
-<text x="162" y="913" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- No diode on the strip 5V: fine</text>
-<text x="162" y="930" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  for now; add one if the eyes</text>
-<text x="162" y="947" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  misbehave.</text>
+<text x="162" y="352" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- ONE speaker, inside the mask.</text>
+<text x="162" y="369" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  It plays the murmur or &quot;wait&quot;</text>
+<text x="162" y="386" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  from the single DAC (GPIO17).</text>
+<text x="162" y="403" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Both fall silent or stay off</text>
+<text x="162" y="420" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  while someone is near.</text>
+<text x="162" y="437" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- ESP 5V and GND pins are the</text>
+<text x="162" y="454" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  same nets as the +5V and GND</text>
+<text x="162" y="471" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  rails. The USB-PD board feeds</text>
+<text x="162" y="488" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  the rails.</text>
+<text x="162" y="505" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- To flash: master switch OFF,</text>
+<text x="162" y="522" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  then USB from the computer into</text>
+<text x="162" y="539" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  the ESP only. Never both.</text>
+<text x="162" y="556" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- USB-PD board: all 3 switches</text>
+<text x="162" y="573" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  OFF = 5V (CFG 000).</text>
+<text x="162" y="590" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Use no other combination.</text>
+<text x="162" y="607" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Echo divider: one 2.2k on top,</text>
+<text x="162" y="624" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  two 2.2k in series below.</text>
+<text x="162" y="641" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Node goes to GPIO40.</text>
+<text x="162" y="658" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Nothing filters ECHO or TRIG.</text>
+<text x="162" y="675" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  Noise is handled in firmware</text>
+<text x="162" y="692" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  (median of 5 pings).</text>
+<text x="162" y="709" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- 104 ceramic = 100nF, in series</text>
+<text x="162" y="726" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  with the audio signal.</text>
+<text x="162" y="743" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- Do NOT ground either</text>
+<text x="162" y="760" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  transducer lead.</text>
+<text x="162" y="777" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- PAM module pot = volume,</text>
+<text x="162" y="794" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  start fully down.</text>
+<text x="162" y="811" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">- No diode on the strip 5V: fine</text>
+<text x="162" y="828" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  for now; add one if the eyes</text>
+<text x="162" y="845" font-size="11" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">  misbehave.</text>
 <rect x="700" y="70" width="180" height="150" rx="8" fill="#f4f6fa" stroke="#334" stroke-width="2"/>
 <text x="790.0" y="90" font-size="14" text-anchor="middle" fill="#222" font-weight="bold" font-family="Helvetica,Arial,sans-serif">WS2812 strip (eyes)</text>
 <line x1="880" y1="112" x2="888" y2="112" stroke="#222" stroke-width="2" stroke-linecap="round"/>
@@ -153,21 +140,6 @@
 <line x1="584" y1="466" x2="596" y2="466" stroke="#222" stroke-width="2" stroke-linecap="round"/>
 <line x1="588" y1="471" x2="592" y2="471" stroke="#222" stroke-width="2" stroke-linecap="round"/>
 <text x="520" y="330" font-size="11" text-anchor="middle" fill="#555" font-weight="normal" font-family="Helvetica,Arial,sans-serif">echo divider</text>
-<rect x="700" y="480" width="180" height="140" rx="8" fill="#f4f6fa" stroke="#334" stroke-width="2"/>
-<text x="790.0" y="500" font-size="14" text-anchor="middle" fill="#222" font-weight="bold" font-family="Helvetica,Arial,sans-serif">FC-51 (IR sensor)</text>
-<line x1="680" y1="522" x2="700" y2="522" stroke="#222" stroke-width="2" stroke-linecap="round"/>
-<text x="708" y="526" font-size="13" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">VCC</text>
-<line x1="654" y1="522" x2="680" y2="522" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<line x1="654" y1="522" x2="654" y2="513" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<line x1="644" y1="513" x2="664" y2="513" stroke="#c00" stroke-width="2" stroke-linecap="round"/>
-<text x="654" y="508" font-size="12" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica,Arial,sans-serif">+3V3</text>
-<line x1="680" y1="550" x2="700" y2="550" stroke="#222" stroke-width="2" stroke-linecap="round"/>
-<text x="708" y="554" font-size="13" text-anchor="start" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">OUT</text>
-<line x1="880" y1="595" x2="888" y2="595" stroke="#222" stroke-width="2" stroke-linecap="round"/>
-<text x="872" y="599" font-size="13" text-anchor="end" fill="#222" font-weight="normal" font-family="Helvetica,Arial,sans-serif">GND</text>
-<line x1="880" y1="595" x2="1130" y2="595" stroke="#222" stroke-width="2" stroke-linecap="round"/>
-<circle cx="1130" cy="595" r="4.5" fill="#222"/>
-<line x1="450" y1="550" x2="680" y2="550" stroke="#222" stroke-width="2" stroke-linecap="round"/>
 <rect x="700" y="650" width="180" height="180" rx="8" fill="#f4f6fa" stroke="#334" stroke-width="2"/>
 <text x="790.0" y="670" font-size="14" text-anchor="middle" fill="#222" font-weight="bold" font-family="Helvetica,Arial,sans-serif">PAM8302 (speaker)</text>
 <line x1="880" y1="692" x2="888" y2="692" stroke="#222" stroke-width="2" stroke-linecap="round"/>
