@@ -13,6 +13,7 @@ static const char CALIBRATION_PAGE[] PROGMEM = R"page(<!DOCTYPE html>
   #live { font-size:3.5rem; text-align:center; margin:8px 0 0; }
   #state { text-align:center; color:#e0a040; margin:0 0 20px; }
   label { display:block; margin:16px 0 4px; }
+  input[type=range] { padding:0; accent-color:#e0a040; }
   input, button { box-sizing:border-box; width:100%; padding:12px; font-size:1rem; border-radius:8px; border:1px solid #444; }
   input { background:#222; color:#eee; }
   button { margin-top:6px; background:#333; color:#eee; }
@@ -23,6 +24,8 @@ static const char CALIBRATION_PAGE[] PROGMEM = R"page(<!DOCTYPE html>
 <body>
 <p id="live">--</p>
 <p id="state"></p>
+<label for="volume">volume: <span id="volumeValue"></span>%</label>
+<input id="volume" type="range" min="0" max="100" oninput="showVolume()" onchange="sendVolume()">
 <label for="enter">someone is near when closer than (cm)</label>
 <input id="enter" type="number">
 <button onclick="capture('enter')">use the live distance</button>
@@ -42,9 +45,25 @@ async function poll() {
     live = s.cm;
     byId('live').textContent = live === null ? 'no echo' : live + ' cm';
     byId('state').textContent = s.near ? 'someone is near' : 'nobody near';
-    if (!filled) { byId('enter').value = s.enter; byId('exit').value = s.exit; filled = true; }
+    if (!filled) {
+      byId('enter').value = s.enter;
+      byId('exit').value = s.exit;
+      byId('volume').value = s.volume;
+      showVolume();
+      filled = true;
+    }
   } catch (e) { byId('state').textContent = 'connection lost'; }
   setTimeout(poll, 500);
+}
+
+function showVolume() {
+  byId('volumeValue').textContent = byId('volume').value;
+}
+
+async function sendVolume() {
+  const body = new URLSearchParams({ volume: byId('volume').value });
+  const reply = await fetch('/volume', { method: 'POST', body });
+  byId('message').textContent = await reply.text();
 }
 
 function capture(id) {

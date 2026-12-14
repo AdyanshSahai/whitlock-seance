@@ -22,6 +22,7 @@ struct Voice {
 };
 
 Voice g_voice;
+volatile int32_t g_volume = 256;       // q8 gain on everything played
 
 // the murmur synth renders ahead into a ring buffer (pump() fills it, the isr drains it).
 constexpr uint16_t kRing = 2048;  // 256 ms
@@ -58,7 +59,7 @@ inline int32_t IRAM_ATTR nextSample(Voice& v) {
 }
 
 void IRAM_ATTR onTick() {
-  const int32_t out = 128 + nextSample(g_voice);
+  const int32_t out = 128 + ((nextSample(g_voice) * g_volume) >> 8);
   dacWrite(PIN_DAC, (uint8_t)(out < 0 ? 0 : (out > 255 ? 255 : out)));
 }
 
@@ -136,6 +137,11 @@ void fadeOut(uint32_t fadeOutMs) {
     g_voice.step = stepFor(fadeOutMs);
   }
   portEXIT_CRITICAL(&g_mux);
+}
+
+void setVolume(uint8_t percent) {
+  const int32_t p = percent > 100 ? 100 : percent;
+  g_volume = p * p * 256 / 10000;   // squared, so the slider sounds even from end to end
 }
 
 void pump() {

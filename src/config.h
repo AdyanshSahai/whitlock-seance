@@ -66,6 +66,7 @@ constexpr float    US_NO_ECHO_CM = 999.0f;
 
 // ============================ audio ==========================================
 constexpr uint32_t AUDIO_RATE_HZ = 8000;
+constexpr uint8_t  DEFAULT_VOLUME_PERCENT = 100;   // until changed on the calibration page
 constexpr uint32_t AMP_OFF_DELAY_MS = 300;   // mute amp this long after the audio goes quiet
 
 constexpr uint8_t  MURMUR_VOICES = 4;        // whisperers in the murmur (1-8)

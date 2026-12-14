@@ -129,6 +129,8 @@ The same drawing as a vector file is in [docs/schematic.svg](docs/schematic.svg)
 
 ## Calibrating
 
+The same page has a **volume** slider. It applies as soon as you let go and is saved. The amp's own pot still sets the loudest it can go.
+
 The trigger distances can be set on site, with no computer.
 
 1. Power the mask and join the Wi-Fi network **Whitlock** (password `borrower027`, set in [src/config.h](src/config.h)).

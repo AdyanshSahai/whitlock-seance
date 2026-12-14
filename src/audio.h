@@ -12,6 +12,7 @@ void playClip(const Clip& clip, uint32_t fadeInMs);   // from the start; loops i
 void fadeOut(uint32_t fadeOutMs);     // ramp whatever is playing to silence
 bool playing();                       // anything audible, including a fade-out
 bool murmurPlaying();
+void setVolume(uint8_t percent);      // 0..100, applies to everything
 void pump();                          // call every loop(): keeps the murmur sample buffer topped up
 void service(uint32_t now);           // call often: mutes the idle amp
 
