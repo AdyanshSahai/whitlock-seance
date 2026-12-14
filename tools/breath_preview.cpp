@@ -1,7 +1,7 @@
 // renders a sample of synthesised laboured breathing to a wav, built like the murmur's voices:
 // noise through formant resonators, gated by an envelope, 8 kHz / 8-bit. the timing and tone are
-// fitted by measurement to a recording: quick in and out with no pauses, a throat resonance near
-// 1.35 kHz and a low thump on each out-breath.
+// fitted by measurement to a recording: quick in and out with no pauses, a throat resonance and a
+// low thump on each out-breath. the out-breath is always pitched below the in-breath.
 //   g++ -O2 -std=c++17 tools/breath_preview.cpp -o /tmp/breath_preview
 //   /tmp/breath_preview docs/breath_preview.wav 20     (file, seconds)
 #include <algorithm>
@@ -15,9 +15,9 @@ constexpr int   kRate = 8000;
 constexpr float kPi = 3.14159265f;
 constexpr int   kCtl = 64;              // filters retuned every 64 samples (8 ms), as in murmur.cpp
 constexpr float kPeak = 0.75f;          // loudest sample, as a fraction of full scale
-constexpr float kThroatHz = 1350, kThroatPole = 0.90f;              // the main resonance
-constexpr float kMouthHz  = 450,  kMouthPole  = 0.85f, kMouthMix = 0.45f;
-constexpr float kAirHz    = 3000, kAirPole    = 0.70f, kAirMix = 0.12f;   // faint top-end hiss
+constexpr float kThroatPole = 0.90f;                        // the main resonance
+constexpr float kMouthPole  = 0.85f, kMouthMix = 0.45f;
+constexpr float kAirPole    = 0.70f, kAirMix = 0.12f;       // faint top-end hiss
 constexpr float kThumpSmooth = 0.11f;   // low-pass step for the thump, about 150 Hz
 constexpr float kFlutter = 0.07f;       // depth of the uneven wobble in the airflow
 
@@ -28,9 +28,10 @@ struct Phase {
   float fallPower;     // larger = quicker drop with a longer, fainter tail
   float level;
   float thump;         // amount of low rumble
+  float throatHz, mouthHz, airHz;   // resonances: every exhale one sits below its inhale one
 };
-constexpr Phase kInhale = {0.61f, 0.50f, 0.8f, 0.55f, 0.0f};
-constexpr Phase kExhale = {0.70f, 0.32f, 1.3f, 1.00f, 1.6f};
+constexpr Phase kInhale = {0.61f, 0.50f, 0.8f, 0.55f, 0.0f, 1500, 550, 3100};
+constexpr Phase kExhale = {0.70f, 0.32f, 1.3f, 1.00f, 1.6f,  850, 330, 2100};
 
 constexpr float kTimingJitter = 0.15f;  // no two breaths quite the same length
 
@@ -64,9 +65,9 @@ static void addPhase(std::vector<float>& out, const Phase& p) {
   const float level = p.level * jitter();
   const float pitch = jitter();                             // the throat never sits quite still
   Resonator throat, mouth, air;
-  throat.tune(kThroatHz * pitch, kThroatPole);
-  mouth.tune(kMouthHz * pitch, kMouthPole);
-  air.tune(kAirHz, kAirPole);
+  throat.tune(p.throatHz * pitch, kThroatPole);
+  mouth.tune(p.mouthHz * pitch, kMouthPole);
+  air.tune(p.airHz, kAirPole);
   float low1 = 0, low2 = 0, flutter = 0, flutterTarget = 0;
   for (int i = 0; i < n; i++) {
     if (i % (kCtl * 8) == 0) flutterTarget = randomIn(-kFlutter, kFlutter);   // about 15 changes a second
